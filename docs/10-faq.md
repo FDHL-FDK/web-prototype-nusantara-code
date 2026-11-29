@@ -25,7 +25,7 @@ Saat ini repo sengaja dikunci pakai TypeScript strict supaya kesalahan nama fiel
 
 ### Kenapa memakai `BrowserRouter`, bukan `HashRouter`?
 
-`BrowserRouter` menghasilkan URL yang bersih seperti `/roadmap/uiux` dan `/blog/mulai-dari-proyek-kecil`. Dukungan fallback SPA di produksi sudah diatur di `wrangler.jsonc` (`"not_found_handling": "single-page-application"`) dan `apps/web/public/_redirects`.
+`BrowserRouter` menghasilkan URL yang bersih seperti `/roadmap/uiux` dan `/blog/mulai-dari-proyek-kecil`. Dukungan fallback SPA di produksi sudah diatur di `wrangler.jsonc` (`"not_found_handling": "single-page-application"`).
 
 ### Kenapa gambar ditaruh di dua folder berbeda?
 
