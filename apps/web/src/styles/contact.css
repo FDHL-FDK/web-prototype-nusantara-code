@@ -1,0 +1,129 @@
+﻿.contact {
+  display: flex;
+  gap: clamp(24px, 4vw, 56px);
+  height: auto;
+  padding: clamp(28px, 4vw, 56px);
+  border-radius: var(--radius-block);
+  background: var(--sky);
+}
+
+.contact__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.contact .eyebrow {
+  line-height: 1.45;
+  color: var(--blue-text);
+}
+
+.contact .section__title {
+  margin-top: 0;
+  line-height: 1.35;
+}
+
+.contact .section__desc {
+  margin-top: 0;
+  line-height: 1.5;
+}
+
+.contact__action {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.contact__question {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--navy);
+}
+
+.contact__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.contact__topic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid #c5daf8;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.contact__topic:hover {
+  border-color: var(--blue);
+  color: var(--blue-text);
+}
+
+.contact__topic.is-selected {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--white);
+}
+
+.contact__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.contact__btn:hover {
+  background: var(--blue-text);
+  transform: translateY(-1px);
+}
+
+.contact__status {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--blue-text);
+}
+
+.contact__status--error {
+  color: #b42318;
+}
+
+.contact__note {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+@media (max-width: 960px) {
+  .contact {
+    flex-direction: column;
+    border-radius: 24px;
+    padding: 28px 20px;
+  }
+}

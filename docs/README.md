@@ -1,48 +1,47 @@
 # Dokumentasi Nusantara Code
 
-Dokumentasi ini ditulis untuk anggota komunitas yang baru masuk, kontributor yang mau mengubah tampilan, sampai pengurus yang merilis website. Bahasanya dibuat seperti catatan tim: menjelaskan keputusan, bukan cuma daftar perintah.
+Dokumentasi ini ditulis seperti catatan tim untuk teman-teman komunitas, baik yang baru pertama kali buka repo, yang mau memperbaiki tampilan, maupun yang mengurus deployment ke Cloudflare Workers.
 
-## Urutan membaca
+## Mau mulai dari mana?
 
-Kalau kamu baru pertama kali membuka repo ini:
+Kalau baru pertama kali buka repo ini:
 
-1. [01 — Pengenalan](01-pengenalan.md)
-2. [03 — Memulai](03-memulai.md)
-3. [04 — Struktur folder](04-struktur-folder.md)
-4. [05 — Alur aplikasi](05-alur-aplikasi.md)
+1. [01: Pengenalan](01-pengenalan.md)
+2. [03: Memulai](03-memulai.md)
+3. [04: Struktur folder](04-struktur-folder.md)
+4. [05: Alur aplikasi](05-alur-aplikasi.md)
 
-Kalau kamu sudah bisa menjalankan project dan ingin mulai berkontribusi:
+Kalau sudah bisa menjalankan aplikasinya dan mau ikut kontribusi:
 
-1. [08 — Kontribusi](08-kontribusi.md)
-2. [06 — Desain dan CSS](06-desain-dan-css.md) atau [07 — Data roadmap](07-data-roadmap.md)
-3. [12 — Rencana belajar](12-rencana-belajar.md)
+1. [08: Kontribusi](08-kontribusi.md)
+2. [06: Desain dan CSS](06-desain-dan-css.md) atau [07: Data konten dan roadmap](07-data-roadmap.md)
+3. [12: Rencana belajar](12-rencana-belajar.md)
 
-Kalau kamu mengurus rilis:
+Kalau mengurus rilis atau fork CI/CD:
 
-1. [02 — Arsitektur monorepo](02-arsitektur-monorepo.md)
-2. [09 — Deployment](09-deployment.md)
+1. [02: Arsitektur monorepo](02-arsitektur-monorepo.md)
+2. [09: Deployment & CI/CD](09-deployment.md)
 
 ## Daftar isi
 
-| Dokumen | Isi |
+| Dokumen | Isi ringkas |
 | --- | --- |
-| [01 — Pengenalan](01-pengenalan.md) | Tujuan project, siapa yang cocok, prinsip kerja |
-| [02 — Arsitektur monorepo](02-arsitektur-monorepo.md) | Cara kerja npm workspaces, pembagian paket, aturan dependensi |
-| [03 — Memulai](03-memulai.md) | Instalasi, perintah npm, dan solusi masalah umum |
-| [04 — Struktur folder](04-struktur-folder.md) | Arti setiap folder dan tempat menaruh file baru |
-| [05 — Alur aplikasi](05-alur-aplikasi.md) | Routing, komponen, state, carousel, dan scroll |
-| [06 — Desain dan CSS](06-desain-dan-css.md) | Design token, konvensi kelas, breakpoint, aset, aksesibilitas |
-| [07 — Data roadmap](07-data-roadmap.md) | Skema konten dan cara menambah roadmap |
-| [08 — Kontribusi](08-kontribusi.md) | Branch, commit, pull request, review, standar kode |
-| [09 — Deployment](09-deployment.md) | Build, hosting, SPA fallback, base path |
-| [10 — FAQ](10-faq.md) | Pertanyaan dan masalah yang sering muncul |
-| [11 — Glosarium](11-glosarium.md) | Istilah teknis yang dipakai di repo |
-| [12 — Rencana belajar](12-rencana-belajar.md) | Latihan empat minggu untuk anggota komunitas |
-| [design/sumber-desain.md](design/sumber-desain.md) | Catatan desain dan aset dari versi sebelumnya |
+| [01: Pengenalan](01-pengenalan.md) | Tujuan proyek, latar belakang monorepo, dan cara kerja tim |
+| [02: Arsitektur monorepo](02-arsitektur-monorepo.md) | Cara kerja npm workspaces dan batas antar paket |
+| [03: Memulai](03-memulai.md) | Instalasi, perintah npm, dan solusi kendala umum |
+| [04: Struktur folder](04-struktur-folder.md) | Peta folder lengkap dan tempat menaruh file baru |
+| [05: Alur aplikasi](05-alur-aplikasi.md) | Routing, komponen, state carousel, blog, dan kontak |
+| [06: Desain dan CSS](06-desain-dan-css.md) | Design token, CSS modular per section, breakpoint, dan aksesibilitas |
+| [07: Data konten dan roadmap](07-data-roadmap.md) | Skema konten, cara menambah artikel, mengisi link kontak, dan roadmap |
+| [08: Kontribusi](08-kontribusi.md) | Alur wajib branch baru, Pull Request, dan review sebelum merge ke `main` |
+| [09: Deployment & CI/CD](09-deployment.md) | Setup Cloudflare Workers dan GitHub Actions untuk repo fork maupun utama |
+| [10: FAQ](10-faq.md) | Jawaban dari pertanyaan yang paling sering muncul |
+| [11: Glosarium](11-glosarium.md) | Istilah teknis yang sering dipakai di repo |
+| [12: Rencana belajar](12-rencana-belajar.md) | Latihan empat minggu untuk anggota komunitas |
+| [design/sumber-desain.md](design/sumber-desain.md) | Catatan asal desain dan pemetaan aset dari versi awal |
 
-## Konvensi dokumentasi
+## Aturan dokumentasi
 
-- Setiap dokumen dimulai dari tujuan, lalu isi, lalu langkah praktik.
-- Contoh kode memakai path yang benar-benar ada di repo.
-- Kalau ada keputusan penting, tulis alasannya. Contoh: “kenapa konten dipisah ke paket sendiri”.
-- Dokumentasi diperbarui dalam pull request yang sama dengan perubahan kodenya.
+- Pakai path file yang memang ada di repo.
+- Jelaskan alasan keputusan tim, bukan sekadar daftar perintah.
+- Kalau perubahan kodemu mengubah cara pakai atau struktur folder, perbarui dokumennya di Pull Request yang sama.

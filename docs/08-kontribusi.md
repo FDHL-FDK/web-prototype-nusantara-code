@@ -1,17 +1,30 @@
-# 08 — Kontribusi
+# 08: Panduan Kontribusi
 
-Dokumen ini adalah kesepakatan kerja tim. Tujuannya bukan birokrasi, tapi supaya perubahan kecil tetap mudah diperiksa dan tidak saling bertabrakan.
+Dokumen ini adalah kesepakatan kerja kita bersama di komunitas Nusantara Code. Tujuannya sederhana: supaya perubahan sekecil apa pun gampang direview, tidak saling menimpa, dan branch `main` selalu dalam kondisi aman untuk di-deploy.
 
-## Sebelum mulai
+## Aturan utama: wajib branch baru dan review sebelum merge
 
-1. Jalankan project sesuai [03 — Memulai](03-memulai.md).
-2. Baca [04 — Struktur folder](04-struktur-folder.md) supaya tahu file mana yang harus disentuh.
-3. Pilih satu pekerjaan kecil. Satu pull request sebaiknya menyelesaikan satu hal.
-4. Kalau pekerjaannya besar, diskusikan dulu di issue atau grup komunitas.
+**Jangan pernah commit atau push langsung ke `main`.**
 
-## Alur Git
+Setiap perubahan (baik menambah roadmap, memperbaiki CSS, maupun merapikan dokumentasi) harus lewat alur:
 
-### 1. Perbarui branch utama
+1. Buat branch baru dari `main`.
+2. Kerjakan dan uji perubahanmu di branch tersebut.
+3. Buka **Pull Request (PR)** ke `main`.
+4. Tunggu proses **review** dari anggota/pengurus lain sebelum di-merge ke `main`.
+
+## Sebelum mulai ngoding
+
+1. Jalankan project di laptopmu sesuai panduan [03: Memulai](03-memulai.md).
+2. Cek [04: Struktur folder](04-struktur-folder.md) supaya tahu file mana yang perlu disentuh.
+3. Ambil satu pekerjaan yang fokus. Satu PR sebaiknya menyelesaikan satu hal saja.
+4. Kalau perubahanmu cukup besar, diskusikan dulu lewat Issue supaya tidak kerja dua kali.
+
+## Alur Git langkah demi langkah
+
+### 1. Kalau kamu bekerja dari repo fork
+
+Pastikan repo forkmu selalu sinkron dengan repo utama (`upstream`), lalu perbarui `main`:
 
 ```bash
 git switch main
@@ -20,37 +33,35 @@ git pull
 
 ### 2. Buat branch baru
 
-Gunakan awalan yang menjelaskan jenis pekerjaan:
+Pakai awalan nama branch yang jelas menggambarkan isinya:
 
 | Awalan | Dipakai untuk | Contoh |
 | --- | --- | --- |
-| `feat/` | Fitur baru | `feat/roadmap-data-science` |
-| `fix/` | Perbaikan bug | `fix/carousel-mobile` |
-| `docs/` | Dokumentasi | `docs/panduan-kontribusi` |
-| `refactor/` | Rapi-rapi tanpa mengubah perilaku | `refactor/header-nav` |
-| `chore/` | Alat, dependensi, konfigurasi | `chore/update-vite` |
+| `feat/` | Fitur atau halaman baru | `feat/roadmap-data-science` |
+| `fix/` | Perbaikan bug atau tampilan | `fix/hero-padding-laptop` |
+| `docs/` | Pembaruan dokumentasi | `docs/panduan-cloudflare` |
+| `refactor/` | Merapikan kode tanpa mengubah hasil | `refactor/pecah-css-section` |
+| `chore/` | Konfigurasi, CI/CD, dependensi | `chore/setup-wrangler` |
 
-Contoh:
+Contoh membuat branch:
 
 ```bash
 git switch -c feat/roadmap-data-science
 ```
 
-### 3. Kerjakan perubahan
+### 3. Kerjakan dan cek sebelum commit
 
-Simpan perubahan kecil dan sering. Jalankan aplikasi sambil bekerja.
-
-### 4. Periksa sebelum commit
+Jalankan `npm run dev` sambil bekerja. Sebelum membuat commit, wajib jalankan:
 
 ```bash
 npm run check
 ```
 
-Kalau gagal, perbaiki dulu. Jangan commit kode yang belum lolos typecheck.
+Kalau masih ada error TypeScript atau build, bereskan dulu sebelum di-commit.
 
-### 5. Commit
+### 4. Format pesan commit
 
-Format commit:
+Gunakan format singkat yang langsung menjelaskan hasilnya:
 
 ```text
 jenis(area): ringkasan singkat
@@ -59,166 +70,57 @@ jenis(area): ringkasan singkat
 Contoh:
 
 ```text
-feat(content): tambah roadmap data science
-fix(carousel): hentikan kartu di tengah pada layar kecil
-docs(readme): jelaskan perintah npm run check
-refactor(ui): pindahkan tombol panah ke paket ui
+feat(content): tambah artikel panduan proyek pertama
+fix(hero): beri jarak horizontal di layar laptop
+docs(deploy): jelaskan alur github actions ke cloudflare workers
 ```
 
-Aturan ringkasan:
-
-- huruf kecil di awal,
-- tanpa titik di akhir,
-- menjelaskan hasil, bukan proses,
-- maksimal sekitar 72 karakter.
-
-### 6. Push dan buat pull request
+### 5. Push dan buka Pull Request ke `main`
 
 ```bash
 git push -u origin feat/roadmap-data-science
 ```
 
-Buka pull request ke `main`.
+Buka Pull Request dari branch barumu menuju `main` (baik di repo yang sama maupun dari forkmu). GitHub Actions (`.github/workflows/ci.yml`) akan otomatis menjalankan `npm run check` pada PR tersebut.
 
-## Isi pull request yang baik
+## Mengisi deskripsi Pull Request
 
-Gunakan judul yang sama jelasnya dengan commit. Di deskripsi, tulis:
+Supaya reviewer cepat paham konteksnya, isi template PR dengan jelas:
 
-1. **Apa yang berubah** — satu paragraf.
-2. **Kenapa** — masalah atau kebutuhan yang diselesaikan.
-3. **Cara menguji** — langkah singkat yang bisa diikuti reviewer.
-4. **Screenshot** — wajib untuk perubahan tampilan, sertakan versi desktop dan mobile.
-5. **Catatan** — hal yang belum selesai atau keputusan yang perlu didiskusikan.
+1. **Apa yang berubah**: ringkasan 2–3 kalimat.
+2. **Kenapa perlu diubah**: masalah apa yang diselesaikan.
+3. **Cara menguji**: langkah klik atau rute yang harus dibuka reviewer.
+4. **Screenshot**: wajib disertakan kalau mengubah tampilan (desktop/laptop dan mobile).
 
-Contoh:
+## Proses review
 
-```text
-Menambahkan roadmap Data Science ke halaman roadmap.
+Reviewer membaca kode sekaligus mencoba aplikasinya jika perlu. Hal yang biasanya dicek:
 
-Alasan:
-Komunitas membutuhkan jalur belajar data yang terpisah dari web.
+- perubahan sesuai tujuan PR dan tidak melebar ke mana-mana,
+- file diletakkan di tempat yang semestinya (konten di `packages/content`, komponen umum di `packages/ui`, styling di file CSS section yang tepat),
+- tampilan aman di desktop, laptop (`1366px`), dan mobile (`390px`),
+- pengecekan `npm run check` di CI hijau.
 
-Cara menguji:
-1. Jalankan npm run dev.
-2. Buka /roadmap/data-science.
-3. Pastikan empat tahap dan dua kartu tampil.
-4. Cek lebar 390px.
+Saat memberi atau menerima masukan:
 
-Catatan:
-Ikon tahap keempat masih memakai placeholder.
-```
+- Bedakan mana masukan yang **wajib** diperbaiki sebelum merge dan mana yang sekadar **saran**.
+- Jelaskan alasannya dengan ramah; kalau ada perbedaan pendapat, diskusikan pertimbangan teknisnya secara terbuka di PR.
+- Perbaikan hasil review dikerjakan di branch yang sama lalu di-push ulang.
 
-## Review
+## Standar kode singkat
 
-Reviewer membaca kode, bukan hanya percaya pada deskripsi. Yang dicari:
+- **TypeScript:** hindari `any` (pakai `unknown` lalu persempit), pakai `import type` untuk impor tipe, dan bersihkan variabel yang tidak dipakai.
+- **React:** satu komponen satu tanggung jawab, hook selalu di level teratas komponen, pakai `key` yang stabil (bukan indeks array).
+- **CSS:** manfaatkan variabel di `tokens.css`, ikuti pola BEM, hindari `!important`, dan tulis style di file area yang sesuai.
+- **Konten:** pisahkan semua teks di `packages/content`, jangan campur JSX ke dalam data konten.
 
-- apakah perubahan sesuai tujuan,
-- apakah file diletakkan di tempat yang benar,
-- apakah ada teks yang seharusnya masuk paket konten,
-- apakah ada komentar yang seharusnya masuk dokumentasi,
-- apakah tampilan aman di mobile,
-- apakah `npm run check` lolos.
+## Definisi selesai (Definition of Done)
 
-Cara memberi masukan:
+Sebuah pekerjaan siap di-merge ke `main` kalau:
 
-- Tandai apakah komentar bersifat **wajib** atau **saran**.
-- Jelaskan alasannya, bukan hanya “ganti ini”.
-- Puji keputusan yang sudah baik; review bukan hanya daftar kesalahan.
-- Kalau ada dua pendekatan yang sama-sama masuk akal, bahas singkat lalu putuskan.
-
-Cara menerima masukan:
-
-- Jangan langsung setuju hanya karena diminta. Pahami alasannya.
-- Kalau tidak setuju, jelaskan pertimbangan teknisnya.
-- Perubahan yang sudah disepakati dikerjakan di branch yang sama, lalu push ulang.
-
-## Standar kode
-
-### Tanpa komentar
-
-Kode tidak memakai komentar. Kalau sebuah bagian sulit dipahami:
-
-1. perbaiki nama variabel atau fungsi,
-2. pecah fungsi yang terlalu panjang,
-3. tulis penjelasan di `docs/` atau deskripsi pull request.
-
-Pengecualian hanya untuk directive alat seperti `@ts-expect-error`, dan itu pun harus dihindari kalau ada jalan lain.
-
-### TypeScript
-
-- Jangan memakai `any`. Kalau tipe belum jelas, pakai `unknown` lalu persempit.
-- Impor tipe memakai `import type`.
-- Jangan membiarkan variabel atau parameter yang tidak dipakai.
-- Manfaatkan tipe dari `@ncode/content`; jangan mendefinisikan ulang bentuk data.
-
-### React
-
-- Satu komponen satu tanggung jawab.
-- Hook dipanggil di level atas, tidak di dalam kondisi.
-- Jangan menyalin data ke state kalau bisa dihitung saat render.
-- `key` harus stabil, bukan indeks array yang bisa berubah.
-- Efek samping hanya untuk hal di luar React: observer, event listener, judul dokumen.
-
-### CSS
-
-- Gunakan token dari `tokens.css`.
-- Ikuti BEM sederhana.
-- Jangan menambah `!important`.
-- Jangan memuat CSS dari komponen; tambahkan ke file area yang sesuai.
-
-### Konten
-
-- Teks ada di `packages/content`.
-- Jangan menaruh JSX di paket konten.
-- Jaga konsistensi istilah dan ejaan.
-
-## Definisi selesai
-
-Sebuah pekerjaan dianggap selesai kalau:
-
-- [ ] Perubahan sesuai tujuan pull request.
-- [ ] Tidak ada komentar baru di kode.
-- [ ] `npm run check` lolos.
-- [ ] Tampilan dicek di desktop dan mobile jika menyentuh UI.
-- [ ] Tidak ada `console.log` yang tertinggal.
-- [ ] Dokumentasi diperbarui jika perilaku atau struktur berubah.
-- [ ] Pull request sudah direview minimal satu anggota lain.
-
-## Jangan commit hal ini
-
-- `node_modules`
-- `apps/web/dist`
-- file `.env` berisi rahasia
-- screenshot sementara
-- file editor pribadi
-- aset besar yang tidak dipakai
-
-Semuanya sudah diatur di `.gitignore`, tapi tetap periksa `git status` sebelum commit.
-
-## Menyelesaikan konflik
-
-Kalau branch utama berubah saat kamu bekerja:
-
-```bash
-git fetch origin
-git rebase origin/main
-```
-
-Selesaikan konflik satu per satu, jalankan `npm run check`, lalu lanjutkan rebase. Kalau ragu, minta bantuan sebelum memaksa push.
-
-## Setelah pull request digabung
-
-```bash
-git switch main
-git pull
-git branch -d feat/nama-branch
-```
-
-Hapus branch remote kalau sudah tidak dipakai.
-
-## Budaya kerja
-
-- Pertanyaan sederhana tetap dihargai.
-- Tidak ada yang dianggap “sudah seharusnya tahu”.
-- Perubahan kecil lebih cepat masuk daripada perubahan besar yang menggantung.
-- Dokumentasi adalah bagian dari pekerjaan, bukan beban tambahan.
+- [ ] Dikerjakan di branch baru (bukan langsung ke `main`).
+- [ ] `npm run check` lolos secara lokal dan di CI Pull Request.
+- [ ] Tampilan sudah dicek di laptop/desktop dan mobile jika menyentuh UI.
+- [ ] Tidak ada `console.log` atau file sementara yang ikut ter-commit.
+- [ ] Dokumentasi diperbarui jika struktur atau cara pakai ikut berubah.
+- [ ] Sudah direview dan disetujui sebelum merge ke `main`.

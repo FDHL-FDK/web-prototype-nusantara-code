@@ -1,7 +1,9 @@
 :root {
   --blue: #0866f5;
-  --blue-deep: #0083e0;
+  --blue-deep: #0070c0;
+  --blue-text: #0657d6;
   --blue-soft: #cde1ff;
+  --blue-soft-text: #f5f9ff;
   --navy: #102c58;
   --slate: #586b87;
   --line: #dde7f5;
@@ -17,7 +19,8 @@
   --badge: "Acme", var(--text);
 
   --page: 1440px;
-  --gutter: 56px;
+  --page-gutter: clamp(16px, 2.8vw, 44px);
+  --gutter: clamp(20px, 3.8vw, 56px);
   --gap-section: 24px;
   --radius-card: 24px;
   --radius-block: 32px;
@@ -83,32 +86,31 @@ svg {
 }
 
 .page {
-  width: 100%;
-  max-width: var(--page);
+  width: min(var(--page), calc(100% - 2 * var(--page-gutter)));
   margin: 0 auto;
-  padding-top: 31px;
+  padding-top: clamp(16px, 2.2vw, 31px);
   display: flex;
   flex-direction: column;
 }
 
 .discover {
-  margin-top: 52px;
+  margin-top: clamp(32px, 3.6vw, 52px);
 }
 
 .about {
-  margin-top: 21px;
+  margin-top: clamp(24px, 2vw, 36px);
 }
 
 .services {
-  margin-top: 63px;
+  margin-top: clamp(36px, 4.4vw, 63px);
 }
 
 .blog {
-  margin-top: 128px;
+  margin-top: clamp(48px, 7.5vw, 112px);
 }
 
 .contact {
-  margin-top: 128px;
+  margin-top: clamp(48px, 7.5vw, 112px);
 }
 
 .site-footer {
@@ -131,8 +133,8 @@ svg {
   font-family: var(--display);
   font-style: italic;
   font-weight: 400;
-  font-size: 36px;
-  line-height: 1.4;
+  font-size: clamp(28px, 2.5vw, 36px);
+  line-height: 1.35;
   color: var(--navy);
 }
 
@@ -143,7 +145,7 @@ svg {
 .section__desc {
   margin-top: 10px;
   color: var(--slate);
-  font-size: 17px;
+  font-size: clamp(15px, 1.2vw, 17px);
   font-style: italic;
   line-height: 1.45;
 }
@@ -201,7 +203,7 @@ svg {
 .not-found__cta {
   display: inline-flex;
   align-items: center;
-  height: 52px;
+  min-height: 52px;
   margin-top: 8px;
   padding: 0 24px;
   border-radius: 999px;

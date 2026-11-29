@@ -103,12 +103,20 @@ export interface ServicesContent {
   items: ServiceItem[];
 }
 
+export interface BlogArticleSection {
+  heading: string;
+  body: string[];
+}
+
 export interface BlogPost {
+  slug: string;
   eyebrow: string;
   title: string;
   description: string;
   linkLabel: string;
-  href: string;
+  readTime: string;
+  featured?: boolean;
+  sections: BlogArticleSection[];
 }
 
 export interface BlogContent {
@@ -122,8 +130,11 @@ export interface ContactContent {
   title: string[];
   description: string[];
   question: string;
-  buttonLabel: string;
   topics: string[];
+  channelUrl: string;
+  channelLabel: string;
+  copyButtonLabel: string;
+  pendingLabel: string;
   note: string;
 }
 

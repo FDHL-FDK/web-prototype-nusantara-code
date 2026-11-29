@@ -1,6 +1,6 @@
 ## Ringkasan
 
-Jelaskan apa yang berubah dan kenapa.
+Ceritakan singkat apa yang kamu ubah dan kenapa perubahan ini dibutuhkan.
 
 ## Jenis perubahan
 
@@ -9,7 +9,7 @@ Jelaskan apa yang berubah dan kenapa.
 - [ ] Perubahan tampilan
 - [ ] Dokumentasi
 - [ ] Refactor
-- [ ] Alat atau konfigurasi
+- [ ] Konfigurasi atau CI/CD
 
 ## Cara menguji
 
@@ -19,13 +19,13 @@ Jelaskan apa yang berubah dan kenapa.
 
 ## Screenshot
 
-Tambahkan tangkapan layar desktop dan mobile untuk perubahan tampilan.
+Kalau menyentuh UI, sertakan screenshot desktop dan mobile (mis. 1366px / 1440px dan 390px).
 
-## Checklist
+## Checklist sebelum review
 
-- [ ] Sudah menjalankan `npm run check`
-- [ ] Tidak menambahkan komentar di kode
+- [ ] Pekerjaan dibuat di branch baru (bukan langsung ke `main`)
+- [ ] Sudah menjalankan `npm run check` dan lolos
 - [ ] Teks baru sudah masuk ke `packages/content`
-- [ ] Tampilan sudah dicek di desktop dan mobile
-- [ ] Dokumentasi diperbarui jika perlu
-- [ ] Tidak ada `console.log` atau file sementara yang ikut ter-commit
+- [ ] Tampilan dicek di layar laptop/desktop dan mobile
+- [ ] Dokumentasi ikut diperbarui jika ada struktur atau alur yang berubah
+- [ ] Tidak ada `console.log` atau file sementara yang terbawa

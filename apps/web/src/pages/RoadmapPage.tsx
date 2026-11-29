@@ -11,7 +11,7 @@ export function RoadmapPage() {
   const roadmap = findRoadmap(slug);
 
   usePageMeta(
-    roadmap ? `${roadmap.title} Roadmap — Nusantara Code` : "Halaman tidak ditemukan — Nusantara Code",
+    roadmap ? `${roadmap.title} Roadmap | Nusantara Code` : "Halaman tidak ditemukan | Nusantara Code",
     roadmap?.subtitle
   );
 

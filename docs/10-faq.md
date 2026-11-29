@@ -1,78 +1,52 @@
-# 10 — FAQ
+# 10: FAQ
 
-### Kenapa tidak ada komentar di kode?
+### Di mana saya mengubah teks website, artikel blog, atau link kontak?
 
-Karena komentar cepat basi. Kode berubah, komentar tertinggal, lalu menyesatkan. Di project ini penjelasan dipindahkan ke:
+Semua data konten ada di `packages/content/src`:
 
-- nama variabel dan fungsi yang jelas,
-- dokumentasi di `docs/`,
-- deskripsi pull request.
+- `site.ts` untuk teks landing page dan `site.contact.channelUrl` (link Discord/WhatsApp/form komunitas).
+- `articles.ts` untuk isi catatan blog (`/blog/:slug`).
+- `roadmaps.ts` untuk daftar roadmap dan langkah belajarnya.
 
-Kalau kamu merasa butuh komentar untuk menjelaskan satu blok, itu tanda blok tersebut perlu dipecah atau diberi nama yang lebih baik.
+Komponen React di `apps/web` hanya bertugas menampilkan data tersebut.
 
-### Di mana saya mengubah teks website?
+### Kenapa folder paket dipisah jadi `packages/content` dan `packages/ui`?
 
-Semua teks landing page ada di `packages/content/src/site.ts`. Teks roadmap ada di `packages/content/src/roadmaps.ts`.
+Supaya batas tanggung jawabnya jelas:
 
-Jangan mencari teks di komponen. Komponen hanya merender data.
+- `packages/content` cuma berisi data dan tipe TypeScript (tanpa React).
+- `packages/ui` cuma berisi komponen kecil yang bisa dipakai ulang (tanpa data).
 
-### Kenapa ada dua folder paket, bukan satu?
+Dengan begitu, siapa pun bisa mengedit materi belajar tanpa khawatir merusak logika tampilan.
 
-Karena keduanya punya tanggung jawab berbeda:
+### Boleh pakai JavaScript biasa tanpa TypeScript?
 
-- `packages/content` menyimpan data dan tipe, tanpa React,
-- `packages/ui` menyimpan komponen kecil tanpa data.
-
-Pemisahan ini membuat aturan dependensi jelas dan mencegah komponen UI mengambil data sendiri.
-
-### Apakah boleh memakai JavaScript biasa tanpa TypeScript?
-
-Boleh secara teknis, tetapi repo ini sengaja memakai TypeScript. Alasannya:
-
-- bentuk data roadmap bisa diperiksa otomatis,
-- kesalahan nama field ketahuan sebelum dibuka di browser,
-- anggota baru bisa membaca tipe sebagai dokumentasi.
+Saat ini repo sengaja dikunci pakai TypeScript strict supaya kesalahan nama field pada data roadmap/artikel atau props komponen langsung ketahuan sebelum dibuka di browser. Type juga sekaligus berfungsi sebagai dokumentasi bentuk data.
 
 ### Kenapa memakai `BrowserRouter`, bukan `HashRouter`?
 
-`BrowserRouter` menghasilkan URL yang bersih seperti `/roadmap/uiux`. Konsekuensinya, hosting harus mendukung SPA fallback. Kalau hosting tidak bisa, `HashRouter` bisa menjadi pilihan, tetapi URL menjadi `/#/roadmap/uiux`.
+`BrowserRouter` menghasilkan URL yang bersih seperti `/roadmap/uiux` dan `/blog/mulai-dari-proyek-kecil`. Dukungan fallback SPA di produksi sudah diatur di `wrangler.jsonc` (`"not_found_handling": "single-page-application"`) dan `apps/web/public/_redirects`.
 
-### Kenapa gambar ada di dua tempat?
+### Kenapa gambar ditaruh di dua folder berbeda?
 
-- `src/assets` untuk gambar yang dirujuk CSS. Vite memprosesnya dan menambahkan hash.
-- `public/assets` untuk gambar yang dirujuk komponen lewat `asset()`. Namanya tetap dan mudah diganti.
+- `apps/web/src/assets`: gambar latar yang dipanggil dari CSS (`hero-bg.png`, `about-art.png`), ikut dioptimasi dan diberi hash oleh Vite.
+- `apps/web/public/assets`: ikon dan ilustrasi roadmap yang dipanggil di `<img>` lewat helper `asset()`, supaya namanya tetap dan gampang diganti.
 
-### Kenapa memakai `asset()`?
+### Kenapa file CSS landing page dipecah per section?
 
-Karena path `/assets/...` tidak selalu benar. Kalau situs dipasang di subfolder, path absolut akan menunjuk ke tempat yang salah. `asset()` memakai `BASE_URL` dari Vite.
+Sebelumnya semua gaya landing page berkumpul di satu file `home.css` sepanjang lebih dari 1.200 baris sehingga susah dicari dan rawan bentrok saat beberapa orang mengedit bersamaan. Sekarang setiap section punya file CSS sendiri di `apps/web/src/styles/` (`hero.css`, `discover.css`, `about.css`, `services.css`, `blog.css`, `contact.css`, `footer.css`).
 
-### Kenapa tidak ada ESLint dan Prettier?
+### Bagaimana cara deploy kalau saya cuma punya repo hasil fork?
 
-Supaya anggota baru tidak berhenti di konfigurasi sebelum menulis kode. Standar saat ini dijaga lewat:
+Gunakan workflow GitHub Actions (`.github/workflows/deploy.yml`) yang sudah disiapkan di repo ini. Cukup pasang `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` di Secrets repo fork milikmu, lalu setiap perubahan yang lolos PR dan di-merge ke `main` akan otomatis ter-deploy ke Cloudflare Workers. Penjelasan lengkapnya ada di [09: Deployment & CI/CD](09-deployment.md).
 
-- `tsc` dengan mode strict,
-- review pull request,
-- kebiasaan mengikuti gaya file di sekitarnya.
+### Bagaimana kalau halaman roadmap atau blog 404 saat di-refresh?
 
-Kalau tim sudah siap, ESLint dan Prettier bisa ditambahkan sebagai pekerjaan terpisah.
+Itu tanda server lokal/hosting belum dikonfigurasi untuk SPA fallback. Saat development (`npm run dev`), Vite otomatis menangani ini. Di Cloudflare Workers, pastikan `"not_found_handling": "single-page-application"` tetap ada di `wrangler.jsonc`.
 
-### Kenapa `npm run build` gagal padahal `npm run dev` jalan?
+### Bagaimana cara menambah library atau package baru?
 
-Vite dev server tidak melakukan typecheck penuh. `npm run build` menjalankan `tsc --noEmit` lebih dulu. Jalankan:
-
-```bash
-npm run typecheck
-```
-
-Baca error pertama, perbaiki, lalu ulangi. Error berikutnya sering hilang setelah error pertama diperbaiki.
-
-### Kenapa halaman roadmap 404 saat refresh?
-
-Server statis mencoba mencari file `/roadmap/uiux` yang memang tidak ada. Solusinya SPA fallback ke `index.html`. Lihat [09 — Deployment](09-deployment.md).
-
-### Bagaimana menambah dependensi?
-
-Untuk aplikasi:
+Untuk aplikasi web:
 
 ```bash
 npm install nama-paket -w @ncode/web
@@ -84,35 +58,11 @@ Untuk paket konten:
 npm install nama-paket -w @ncode/content
 ```
 
-Jangan menjalankan `npm install` di dalam folder workspace tanpa `-w`, karena bisa membuat lockfile terpisah.
+Jangan menjalankan `npm install nama-paket` di dalam subfolder workspace tanpa `-w` supaya lockfile tetap satu di root.
 
-### Apakah boleh memakai library komponen seperti shadcn atau MUI?
+### Saya baru belajar dan mau mulai ikut kontribusi, mulai dari mana?
 
-Boleh, tetapi harus ada alasan kuat. Website ini punya bahasa visual sendiri dan CSS-nya sudah kecil. Menambahkan library besar bisa membuat gaya bertabrakan. Diskusikan dulu di issue.
-
-### Bagaimana kalau gambar terlalu besar?
-
-Kompres dulu sebelum commit. Untuk gambar latar, format WebP atau AVIF lebih ringan. Jangan menaruh file beberapa megabyte hanya untuk satu kartu kecil.
-
-### Kenapa React 19?
-
-Karena React 19 adalah versi stabil saat migrasi dilakukan, dan ekosistem Vite serta React Router sudah mendukungnya. Selama tidak ada kebutuhan mendesak, jangan mengganti versi utama tanpa diskusi.
-
-### Saya pemula, mulai dari mana?
-
-1. Jalankan project.
-2. Ubah satu teks di `site.ts`.
-3. Ubah satu warna di `tokens.css`.
-4. Baca [12 — Rencana belajar](12-rencana-belajar.md).
-5. Ambil satu tugas kecil dan minta review.
-
-### Bagaimana cara bertanya yang baik?
-
-Sertakan:
-
-- yang kamu coba lakukan,
-- perintah yang dijalankan,
-- pesan error lengkap,
-- langkah yang sudah dicoba.
-
-Screenshot membantu untuk masalah tampilan. Untuk masalah kode, tempel teks error, bukan foto layar.
+1. Jalankan repo di lokal (`npm install` lalu `npm run dev`).
+2. Baca [08: Panduan Kontribusi](08-kontribusi.md) dan buat branch baru dari `main`.
+3. Ambil tugas kecil dari [12: Rencana belajar](12-rencana-belajar.md).
+4. Jalankan `npm run check`, lalu buka Pull Request untuk direview tim sebelum merge ke `main`.

@@ -1,5 +1,6 @@
 import { site } from "@ncode/content";
-import { Eyebrow, SectionTitle } from "@ncode/ui";
+import { ArrowIcon, Eyebrow, IconSlot, SectionTitle, cx } from "@ncode/ui";
+import { Link } from "react-router-dom";
 
 export function Blog() {
   return (
@@ -9,13 +10,22 @@ export function Blog() {
 
       <div className="blog__grid">
         {site.blog.posts.map((post) => (
-          <article className="post" key={post.title}>
-            <p className="eyebrow">{post.eyebrow}</p>
+          <article
+            className={cx("post", post.featured && "post--featured")}
+            key={post.slug}
+          >
+            <div className="post__top">
+              <p className="eyebrow">{post.eyebrow}</p>
+              <span className="post__meta">{post.readTime}</span>
+            </div>
             <h3 className="post__title">{post.title}</h3>
             <p className="post__desc">{post.description}</p>
-            <a className="post__link" href={post.href}>
-              {post.linkLabel}
-            </a>
+            <Link className="post__link" to={`/blog/${post.slug}`}>
+              <span>{post.linkLabel}</span>
+              <IconSlot className="post__link-icon">
+                <ArrowIcon />
+              </IconSlot>
+            </Link>
           </article>
         ))}
       </div>

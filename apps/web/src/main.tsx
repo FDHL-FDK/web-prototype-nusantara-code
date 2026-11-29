@@ -3,8 +3,15 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles/tokens.css";
 import "./styles/header.css";
-import "./styles/home.css";
+import "./styles/hero.css";
+import "./styles/discover.css";
+import "./styles/about.css";
+import "./styles/services.css";
+import "./styles/blog.css";
+import "./styles/contact.css";
+import "./styles/footer.css";
 import "./styles/roadmap.css";
+import "./styles/blog-detail.css";
 
 const container = document.getElementById("root");
 

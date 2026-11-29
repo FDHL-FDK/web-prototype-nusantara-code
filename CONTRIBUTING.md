@@ -1,14 +1,14 @@
-# Kontribusi
+# Panduan Kontribusi Nusantara Code
 
-Terima kasih sudah ingin ikut mengembangkan Nusantara Code.
+Makasih sudah mau ikut mengembangkan website komunitas Nusantara Code!
 
-Panduan lengkap ada di [docs/08-kontribusi.md](docs/08-kontribusi.md). Ringkasnya:
+Biar kerja tim tetap rapi dan `main` selalu aman untuk langsung di-deploy ke Cloudflare Workers, semua kontribusi wajib mengikuti alur ini:
 
-1. Jalankan `npm install` dan `npm run dev` dari root repo.
-2. Buat branch baru dengan awalan `feat/`, `fix/`, `docs/`, `refactor/`, atau `chore/`.
-3. Letakkan teks di `packages/content`, komponen umum di `packages/ui`, dan halaman di `apps/web`.
-4. Jangan menulis komentar di kode. Penjelasan masuk ke `docs/` atau deskripsi pull request.
-5. Jalankan `npm run check` sebelum membuka pull request.
-6. Sertakan screenshot untuk perubahan tampilan.
+1. **Jangan commit atau push langsung ke `main`.** Selalu buat branch baru (misalnya `feat/nama-fitur`, `fix/nama-bug`, `docs/judul`, `refactor/area`, atau `chore/tugas`). Kalau kamu memakai repo hasil fork, buat branch baru di forkmu lalu ajukan Pull Request ke `main`.
+2. Jalankan `npm install` dan `npm run dev` dari root repo untuk mengecek aplikasi secara lokal.
+3. Simpan teks, artikel blog, tautan kontak, dan data roadmap di `packages/content`; komponen umum di `packages/ui`; dan halaman serta styling per bagian di `apps/web`.
+4. Jalankan `npm run check` sebelum push agar kita yakin typecheck dan build lolos.
+5. Buka Pull Request ke `main` dan tunggu proses **review** dari rekan tim sebelum di-merge ke `main`.
+6. Sertakan screenshot desktop dan mobile jika perubahanmu menyentuh tampilan.
 
-Pertanyaan boleh dibuka sebagai issue.
+Detail langkah Git, format commit, dan checklist review bisa dibaca di [docs/08-kontribusi.md](docs/08-kontribusi.md). Kalau ada yang masih membingungkan, buka issue atau diskusi dulu bersama tim.
