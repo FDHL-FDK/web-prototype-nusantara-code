@@ -22,8 +22,7 @@
 │     │  │  ├─ roadmap-android.png
 │     │  │  ├─ roadmap-android-learn.png
 │     │  │  └─ roadmap-learn.png
-│     │  ├─ favicon.svg
-│     │  └─ _redirects
+│     │  └─ favicon.svg
 │     ├─ src/
 │     │  ├─ assets/           gambar latar untuk CSS (hero-bg.png, about-art.png)
 │     │  ├─ components/
