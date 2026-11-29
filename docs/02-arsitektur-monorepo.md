@@ -1,16 +1,16 @@
-# 02 — Arsitektur monorepo
+# 02: Arsitektur Monorepo
 
-## Monorepo itu apa
+## Kenapa pakai monorepo?
 
-Monorepo berarti beberapa paket yang saling berhubungan disimpan dalam satu repository. Di sini ada tiga paket:
+Monorepo berarti kita menaruh beberapa paket yang saling berkaitan di satu repository yang sama. Di Nusantara Code ada tiga paket:
 
-| Paket | Lokasi | Peran |
+| Paket | Lokasi | Tugas utamanya |
 | --- | --- | --- |
-| `@ncode/web` | `apps/web` | Aplikasi React yang di-build dan di-deploy |
-| `@ncode/content` | `packages/content` | Data dan tipe konten, tanpa React |
-| `@ncode/ui` | `packages/ui` | Komponen presentasional kecil, tanpa data |
+| `@ncode/web` | `apps/web` | Aplikasi React yang di-build dan di-deploy ke Cloudflare Workers |
+| `@ncode/content` | `packages/content` | Data konten, artikel blog, kontak, dan tipe TypeScript (bebas React) |
+| `@ncode/ui` | `packages/ui` | Komponen UI kecil yang bebas data |
 
-Ketiganya dikelola oleh **npm workspaces** lewat konfigurasi di `package.json` root:
+Semua paket ini terhubung lewat **npm workspaces** di `package.json` root:
 
 ```json
 {
@@ -18,63 +18,60 @@ Ketiganya dikelola oleh **npm workspaces** lewat konfigurasi di `package.json` r
 }
 ```
 
-Saat `npm install` dijalankan dari root, npm memasang dependensi semua workspace dan membuat tautan lokal di `node_modules`. Karena itu `apps/web` bisa mengimpor `@ncode/content` seolah-olah paket itu berasal dari registry.
+Begitu kamu menjalankan `npm install` di root repo, npm memasang seluruh dependensi lalu menyambungkan `@ncode/content` dan `@ncode/ui` ke dalam `node_modules` secara lokal.
 
-## Kenapa dipisah
+## Pembagian tugas tiap paket
 
 ### `packages/content`
 
-Semua teks dan data roadmap ada di sini. Alasannya:
+Semua teks, daftar artikel, tautan kontak, dan tahapan roadmap disimpan di sini. Dengan pemisahan ini:
 
-- konten bisa diubah tanpa menyentuh komponen,
-- tipe data menjaga bentuk konten tetap konsisten,
-- nanti bisa dipakai ulang oleh aplikasi lain, misalnya halaman dokumentasi atau generator konten.
+- tim penulis konten bisa mengubah teks tanpa menyentuh JSX atau CSS,
+- struktur data dijaga oleh TypeScript sehingga field yang kelupaan langsung ketahuan,
+- ke depannya, kalau website sudah ditambah CMS atau API di Cloudflare Workers, sumber data bisa diadaptasi dari satu pintu.
 
-Paket ini tidak mengimpor React sama sekali.
+Paket ini murni TypeScript tanpa mengimpor React.
 
 ### `packages/ui`
 
-Berisi komponen kecil yang tidak tahu urusan konten:
+Berisi komponen presentasional kecil yang tidak bergantung pada data website:
 
-- `ArrowIcon` menggambar panah dengan `currentColor`,
-- `IconSlot` membungkus ikon dan mengatur rotasi,
-- `Eyebrow` menampilkan label kecil,
-- `SectionTitle` menampilkan judul bagian,
-- `LineBreaks` merender beberapa baris teks.
-
-Komponen di sini menerima props dan tidak mengambil data sendiri.
+- `ArrowIcon`: ikon panah berbasis `currentColor`
+- `IconSlot`: pembungkus ikon dengan dukungan rotasi/flip
+- `Eyebrow`: label kategori kecil di atas judul
+- `SectionTitle`: judul section
+- `LineBreaks`: pemecah array teks menjadi baris dengan `<br />`
+- `cx`: penggabung nama kelas CSS
 
 ### `apps/web`
 
-Tempat semuanya dirakit:
+Di sinilah semuanya dirakit:
 
-- halaman dan routing,
-- hook untuk carousel, scroll, dan meta halaman,
-- CSS per area,
-- aset gambar yang dipakai aplikasi.
+- halaman landing, roadmap, detail blog, dan 404,
+- hook untuk carousel, active section, dan meta tab browser,
+- CSS modular per section,
+- aset gambar dan ikon.
 
-## Aturan dependensi
+## Aturan arah impor
 
-Arah impor harus satu arah:
+Biar tidak muncul dependensi melingkar, arah impornya cuma satu jalur:
 
 ```text
-apps/web  ->  packages/ui
-apps/web  ->  packages/content
-packages/ui  ->  react
-packages/content  ->  tidak mengimpor paket internal lain
+apps/web          -> packages/ui
+apps/web          -> packages/content
+packages/ui       -> react
+packages/content  -> tidak mengimpor paket internal lain
 ```
 
 Artinya:
 
-- `packages/content` tidak boleh mengimpor `@ncode/ui`.
-- `packages/ui` tidak boleh mengimpor `@ncode/content`.
+- `packages/content` jangan mengimpor `@ncode/ui`.
+- `packages/ui` jangan mengimpor `@ncode/content`.
 - Hanya `apps/web` yang boleh mengimpor keduanya.
 
-Kalau suatu saat butuh komponen yang membaca data, taruh komponen itu di `apps/web`, bukan di `packages/ui`.
+## Kenapa tidak perlu build paket internal terpisah?
 
-## Cara TypeScript dan Vite membaca paket
-
-Kedua paket internal mengekspor file TypeScript langsung:
+`packages/content` dan `packages/ui` mengekspor file `.ts` / `.tsx` sumbernya langsung:
 
 ```json
 {
@@ -84,45 +81,23 @@ Kedua paket internal mengekspor file TypeScript langsung:
 }
 ```
 
-Tidak ada langkah build terpisah untuk paket. Vite mengompilasi file TypeScript dari workspace saat aplikasi dijalankan. Ini membuat alur belajar lebih sederhana: ubah file di `packages/content`, simpan, browser langsung berubah.
+Vite dan `tsc` membaca file tersebut secara langsung. Keuntungannya buat tim yang sedang belajar: ubah satu baris di `site.ts`, simpan, dan browser langsung update tanpa perlu menunggu build library terpisah.
 
-Konsekuensinya, paket internal ini **private** dan belum disiapkan untuk dipublikasikan ke npm.
+## Konfigurasi TypeScript bersama
 
-## Konfigurasi bersama
+`tsconfig.base.json` di root menampung aturan dasar untuk semua paket:
 
-`tsconfig.base.json` di root menyimpan aturan TypeScript yang dipakai semua paket:
+- `strict: true`: mencegah bug tipe lolos diam-diam,
+- `verbatimModuleSyntax: true`: impor tipe harus ditulis dengan `import type`,
+- `noUnusedLocals` dan `noUnusedParameters`: menjaga kode tetap bersih dari variabel menganggur,
+- `moduleResolution: "bundler"`: cocok dengan cara kerja Vite.
 
-- `strict: true` supaya kesalahan tipe cepat ketahuan,
-- `verbatimModuleSyntax: true` supaya impor tipe harus memakai `import type`,
-- `noUnusedLocals` dan `noUnusedParameters` supaya tidak ada variabel menganggur,
-- `moduleResolution: "bundler"` karena kode dijalankan lewat Vite.
+## Menambah paket baru nanti
 
-Setiap paket punya `tsconfig.json` sendiri yang mengextend file tersebut.
+Kalau suatu saat tim butuh paket baru (misalnya `packages/api-client` saat CMS mulai dibuat):
 
-## Menambah paket baru
-
-Misalnya ingin membuat `packages/utils`:
-
-1. Buat folder `packages/utils`.
-2. Tambahkan `package.json` dengan nama `@ncode/utils`, `"private": true`, dan `exports` ke `./src/index.ts`.
-3. Tambahkan `tsconfig.json` yang mengextend `../../tsconfig.base.json`.
-4. Tambahkan `@ncode/utils` ke dependensi paket yang membutuhkannya.
-5. Jalankan `npm install` dari root agar tautan workspace diperbarui.
-
-Jangan menambahkan dependensi aplikasi ke `package.json` root. Root hanya untuk alat yang dipakai seluruh repo.
-
-## Kesalahan yang sering terjadi
-
-| Gejala | Penyebab | Perbaikan |
-| --- | --- | --- |
-| `Cannot find module '@ncode/content'` | Belum `npm install` setelah menambah workspace | Jalankan `npm install` dari root |
-| TypeScript tidak menemukan tipe | `exports` paket tidak mengarah ke file `.ts` | Periksa `main`, `types`, dan `exports` |
-| Dua versi React | React dipasang di paket internal | React cukup di `apps/web`; paket UI memakai `peerDependencies` |
-| Perubahan paket tidak muncul | Dev server dijalankan dari folder yang salah | Hentikan, jalankan `npm run dev` dari root |
-
-## Ringkasan
-
-- Satu repo, tiga paket, satu arah dependensi.
-- Konten tidak tahu React; komponen UI tidak tahu konten.
-- Aplikasi web menjadi tempat merakit semuanya.
-- Paket internal memakai sumber TypeScript langsung supaya alur belajar tetap pendek.
+1. Buat folder `packages/nama-paket`.
+2. Tambah `package.json` dengan `"private": true` dan `exports` mengarah ke `./src/index.ts`.
+3. Tambah `tsconfig.json` yang mengextend `../../tsconfig.base.json`.
+4. Tambahkan paket itu ke `dependencies` di `apps/web/package.json`.
+5. Jalankan `npm install` dari root untuk memperbarui link workspace.

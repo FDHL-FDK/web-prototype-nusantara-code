@@ -1,167 +1,83 @@
-# 09 — Deployment
+# 09: Deployment & CI/CD (Cloudflare Workers)
 
-## Yang di-deploy
+Website Nusantara Code di-deploy ke **Cloudflare Workers (Static Assets)** menggunakan konfigurasi di `wrangler.jsonc` dan otomasi GitHub Actions di `.github/workflows/`.
 
-Yang di-deploy hanya hasil build aplikasi web:
+Pilihan Cloudflare Workers ini sengaja diambil supaya nanti saat komunitas siap menambahkan backend API atau CMS (misalnya Worker API + D1/R2/KV), semuanya bisa berjalan di Worker yang sama tanpa harus pindah layanan hosting.
+
+## Yang di-build dan di-deploy
+
+Hasil build Vite berada di:
 
 ```text
 apps/web/dist
 ```
 
-Paket `@ncode/content` dan `@ncode/ui` tidak di-deploy terpisah. Keduanya sudah ikut dibundel ke dalam build.
+File `wrangler.jsonc` di root repo sudah mengarahkan Cloudflare Workers ke folder tersebut:
 
-## Membuat build
-
-Dari root repo:
-
-```bash
-npm install
-npm run check
-```
-
-`npm run check` menjalankan typecheck lalu build. Kalau berhasil, folder `apps/web/dist` berisi:
-
-- `index.html`,
-- file JavaScript dan CSS dengan hash,
-- folder `assets` berisi gambar dan ikon,
-- `favicon.svg`,
-- `_redirects`.
-
-## Kebutuhan server
-
-Karena memakai `BrowserRouter`, server harus mengarahkan semua URL yang tidak menemukan file ke `index.html`. Tanpa aturan ini, membuka `/roadmap/uiux` secara langsung atau me-refresh halaman akan menghasilkan 404.
-
-Aturan umum:
-
-```text
-/roadmap/uiux  ->  index.html
-/roadmap/web-development  ->  index.html
-/file-yang-ada.js  ->  file asli
-```
-
-## Netlify
-
-Pengaturan:
-
-| Pengaturan | Nilai |
-| --- | --- |
-| Build command | `npm run build` |
-| Publish directory | `apps/web/dist` |
-| Node version | 20 |
-
-File `apps/web/public/_redirects` sudah berisi:
-
-```text
-/* /index.html 200
-```
-
-File itu ikut tersalin ke `dist` saat build, jadi Netlify otomatis menangani refresh halaman.
-
-## Vercel
-
-Pengaturan:
-
-| Pengaturan | Nilai |
-| --- | --- |
-| Framework preset | Vite |
-| Build command | `npm run build` |
-| Output directory | `apps/web/dist` |
-| Install command | `npm install` |
-
-Tambahkan rewrite agar rute React tidak 404:
-
-```json
+```jsonc
 {
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
+  "name": "nusantara-code",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./apps/web/dist",
+    "not_found_handling": "single-page-application"
+  }
 }
 ```
 
-Letakkan konfigurasi itu di `vercel.json` pada root repo kalau memakai Vercel.
+Pengaturan `"not_found_handling": "single-page-application"` membuat semua rute React Router (seperti `/roadmap/uiux` atau `/blog/mulai-dari-proyek-kecil`) otomatis menyajikan `index.html` saat di-refresh atau dibuka langsung, tanpa error 404.
 
-## Cloudflare Pages
+## Kenapa pakai CI/CD di repo fork?
 
-| Pengaturan | Nilai |
-| --- | --- |
-| Build command | `npm run build` |
-| Build output directory | `apps/web/dist` |
-| Node version | 20 |
+Kalau kamu mengerjakan proyek ini lewat **repo hasil fork** karena tidak punya akses langsung menghubungkan dashboard Cloudflare ke repository aslinya, **GitHub Actions CI/CD** menyelesaikan masalah itu dengan rapi:
 
-Cloudflare Pages membaca `_redirects` yang sudah ada di folder publik. Pastikan file itu ikut ter-build.
+1. **Pull Request (`ci.yml`)**: setiap PR yang masuk ke `main` otomatis menjalankan `npm ci` dan `npm run check` (`tsc --noEmit` + `vite build`). Tidak butuh token Cloudflare apa pun, jadi kontributor eksternal pun PR-nya tetap tervalidasi.
+2. **Merge / Push ke `main` (`deploy.yml`)**: begitu PR direview dan di-merge ke `main` pada repo fork milikmu, workflow otomatis mem-build `apps/web/dist` lalu men-deploy-nya ke akun Cloudflare milikmu memakai `wrangler`.
 
-## GitHub Pages
+Artinya kamu tetap bisa menjaga alur kontribusi lewat branch baru dan PR, sementara proses deploy ke Cloudflare Workers berjalan otomatis dari repo forkmu sendiri.
 
-GitHub Pages menyajikan situs dari subfolder, misalnya:
+## Cara setup Secrets di GitHub (sekali saja)
 
-```text
-https://nama-akun.github.io/nusantara-code/
-```
+Agar `.github/workflows/deploy.yml` bisa men-deploy ke akun Cloudflare-mu:
 
-Karena itu `base` Vite harus disesuaikan. Ubah `apps/web/vite.config.ts`:
+1. Buka dashboard Cloudflare -> **My Profile -> API Tokens -> Create Token**.
+2. Gunakan template **Edit Cloudflare Workers** (pastikan punya izin `Workers Scripts: Edit` untuk akun yang dituju).
+3. Salin **Account ID** dari sidebar halaman Workers & Pages di dashboard Cloudflare.
+4. Di repo GitHub fork milikmu, masuk ke **Settings -> Secrets and variables -> Actions -> New repository secret**, lalu tambahkan dua secret ini:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+5. (Opsional) Jika nama Worker di akun Cloudflare-mu berbeda, ubah nilai `"name"` di `wrangler.jsonc` melalui branch/PR.
 
-```ts
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+Catatan keamanan: jika seseorang mem-fork repo ini dan belum mengisi kedua secret tersebut, workflow `deploy.yml` akan melewati langkah deploy dengan pesan pemberitahuan sehingga build pada fork baru tidak langsung merah.
 
-export default defineConfig({
-  base: "/nusantara-code/",
-  plugins: [react()],
-});
-```
+## Deploy manual dari komputer lokal (opsional)
 
-Lalu build dan unggah isi `apps/web/dist` ke branch `gh-pages`.
-
-Untuk refresh rute, GitHub Pages tidak punya aturan rewrite. Solusi yang umum:
-
-1. Salin `index.html` menjadi `404.html` di folder hasil build.
-2. Atau gunakan layanan yang mendukung SPA fallback.
-
-Kalau memakai GitHub Actions, langkah penyalinan bisa dilakukan setelah build:
+Kalau sewaktu-waktu perlu uji deploy manual dari laptop:
 
 ```bash
-cp apps/web/dist/index.html apps/web/dist/404.html
+npm run check
+npx wrangler login
+npx wrangler deploy
 ```
 
-Di Windows PowerShell:
+Untuk sekadar mengecek hasil build produksi secara lokal tanpa deploy:
 
-```powershell
-Copy-Item apps/web/dist/index.html apps/web/dist/404.html
+```bash
+npm run check
+npm run preview
 ```
 
-## Base path dan aset
+## Rencana pengembangan CMS di Cloudflare Workers nanti
 
-Helper `asset()` memakai `import.meta.env.BASE_URL`. Jadi kalau `base` diubah, path ikon dan gambar di `public` otomatis mengikuti.
+Saat nanti tim siap menambahkan CMS atau form kontak yang tersimpan ke database:
 
-Gambar yang dirujuk dari CSS juga diproses Vite dan mengikuti `base`.
-
-Yang tidak otomatis mengikuti:
-
-- tautan manual yang diawali `/`,
-- favicon yang ditulis absolut di `index.html`,
-- URL kanonis atau metadata lain yang ditulis tangan.
-
-Periksa semuanya kalau memasang aplikasi di subfolder.
+1. Tambahkan entry point Worker (mis. `apps/api/src/index.ts` atau `src/worker.ts`) dan pasang `"main"` di `wrangler.jsonc`.
+2. Tambahkan `"run_worker_first": ["/api/*"]` di blok `"assets"` supaya request ke `/api/*` ditangani script Worker lebih dulu, sementara halaman React dan aset statis tetap dilayani langsung oleh Static Assets.
+3. Hubungkan binding Cloudflare seperti **D1** (database SQLite), **R2** (storage gambar), atau **KV**, lalu hubungkan bagian Blog/Roadmap/Contact di `@ncode/content` atau `apps/web` ke endpoint API tersebut.
 
 ## Checklist rilis
 
-- [ ] `npm run check` lolos di branch yang akan dirilis.
-- [ ] Semua rute utama dibuka langsung, bukan hanya lewat navigasi.
-- [ ] Refresh di `/roadmap/uiux` tidak 404.
-- [ ] Gambar dan ikon tampil.
-- [ ] Font termuat atau fallback tetap rapi.
-- [ ] Tampilan dicek di desktop dan mobile.
-- [ ] Judul tab dan meta description benar.
-- [ ] Tidak ada tautan yang mengarah ke halaman kosong.
-- [ ] `_redirects` ikut ter-deploy.
-- [ ] Base path sesuai lokasi hosting.
-
-## Setelah rilis
-
-- Buka situs dari perangkat berbeda.
-- Coba bagikan satu tautan roadmap ke orang lain.
-- Catat masalah yang ditemukan ke issue, jangan langsung menambal di produksi tanpa review.
-- Simpan catatan rilis singkat: tanggal, perubahan utama, dan siapa yang merilis.
+- [ ] `npm run check` lolos di PR sebelum merge ke `main`.
+- [ ] Secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` terpasang di repo fork yang men-deploy.
+- [ ] Rute `/`, `/roadmap/uiux`, `/blog/mulai-dari-proyek-kecil`, dan URL acak (404) tetap aman saat di-refresh langsung.
+- [ ] Gambar, ikon, dan tampilan dicek di layar laptop (`1366px`) dan mobile (`390px`).

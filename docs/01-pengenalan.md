@@ -1,65 +1,64 @@
-# 01 — Pengenalan
+# 01: Pengenalan
 
-## Apa yang sedang kita bangun
+## Apa yang kita bangun di sini?
 
-Nusantara Code adalah website komunitas belajar teknologi. Isinya bukan katalog produk, tapi ajakan untuk belajar bersama: memilih roadmap, mengerjakan proyek kecil, dan membagikan hasilnya.
+Nusantara Code adalah website komunitas belajar teknologi. Lewat web ini, teman-teman bisa lihat jalur belajar (roadmap) yang sesuai minat, membaca catatan komunitas, lalu ikut terlibat di proyek bareng.
 
-Website ini punya dua jenis halaman:
+Secara garis besar ada tiga jenis halaman:
 
-1. **Landing page** yang menceritakan komunitas, menampilkan kartu kegiatan, roadmap, catatan blog, dan kontak.
-2. **Halaman roadmap** untuk tiga jalur belajar: UI/UX Design, Web Development, dan Android Development.
+1. **Landing page (`/`)**: halaman utama berisi hero, carousel kegiatan, perkenalan komunitas, daftar roadmap, catatan blog, dan bagian kontak.
+2. **Halaman roadmap (`/roadmap/:slug`)**: detail langkah belajar untuk UI/UX Design, Web Development, dan Android Development.
+3. **Halaman catatan blog (`/blog/:slug`)**: bacaan ringkas seputar cara mulai proyek, alur kolaborasi Git, dan cara memilih roadmap.
 
-## Kenapa sekarang berbentuk monorepo React
+## Kenapa dibuat sebagai monorepo React?
 
-Versi pertama website ini berupa HTML, CSS, dan JavaScript statis. Cara itu cepat untuk prototipe, tetapi mulai terasa sempit ketika:
+Versi prototipe awal website ini memakai HTML, CSS, dan JavaScript statis. Cara itu cepat di awal, tapi mulai terasa repot begitu halamannya bertambah:
 
-- teks yang sama dipakai di beberapa tempat,
-- komponen header dan footer harus disalin ke setiap halaman,
-- perubahan kecil di satu halaman berisiko merusak halaman lain,
-- anggota baru bingung mana sumber data yang benar.
+- header dan footer harus disalin ulang ke tiap file HTML,
+- teks tersebar di berbagai file,
+- perubahan kecil di satu tempat rawan bikin halaman lain berantakan.
 
-React membantu memecah tampilan menjadi komponen. Monorepo membantu memisahkan **konten**, **komponen bersama**, dan **aplikasi** tanpa harus membuat tiga repository terpisah.
+Dengan pindah ke monorepo React, **data konten**, **komponen bersama**, dan **aplikasi web** dipisah ke foldernya masing-masing tapi tetap ada di satu repository. Jadi belajar struktur tim terasa nyata tanpa harus mengelola banyak repo terpisah.
 
-## Tujuan belajar
+## Yang bisa dipelajari anggota komunitas
 
-Repo ini sengaja dibuat seperti project tim kecil. Siapa pun yang bergabung diharapkan bisa belajar:
+Repo ini sengaja dirapikan seperti proyek tim kecil supaya siapa pun yang bergabung bisa terbiasa dengan:
 
-- membaca struktur project sebelum menulis kode,
-- memisahkan data dari tampilan,
-- membuat komponen yang bisa dipakai ulang,
-- memakai Git dan pull request dengan rapi,
-- menulis dokumentasi sebagai bagian dari pekerjaan, bukan tambahan.
+- membaca struktur folder sebelum langsung ngoding,
+- memisahkan data (`packages/content`) dari komponen UI (`apps/web`),
+- membuat komponen yang bersih dan mudah dipakai ulang,
+- membiasakan alur **branch baru -> Pull Request -> review -> merge ke `main`**,
+- merawat dokumentasi seiring perubahan kode.
 
-## Prinsip kerja
+## Prinsip kerja tim
 
-1. **Satu sumber kebenaran untuk teks.** Semua copy ada di `packages/content`.
-2. **Komponen kecil, halaman tipis.** Halaman merangkai komponen, bukan menampung semua logika.
-3. **Styling mengikuti struktur.** Setiap area punya file CSS sendiri dan memakai token warna yang sama.
-4. **Kode menjelaskan dirinya lewat nama.** Tidak ada komentar di kode; penjelasan masuk ke dokumentasi.
-5. **Perubahan kecil dan bisa direview.** Satu pull request menyelesaikan satu hal dengan jelas.
+1. **Semua copy dan data ada di `packages/content`.** Komponen cukup menerima dan menampilkan data.
+2. **Komponen tetap ramping.** Satu komponen mengurus satu bagian tampilan saja.
+3. **CSS dipecah per area.** Token warna ada di `tokens.css`, sedangkan tiap section punya file CSS sendiri supaya gampang dirawat.
+4. **Satu PR, satu fokus.** Perubahan kecil jauh lebih cepat direview dibanding satu PR raksasa yang mencampur banyak hal.
 
-## Peta repo dalam satu menit
+## Peta singkat repository
 
 ```text
-apps/web          aplikasi React yang dijalankan pengunjung
-packages/content  teks landing page dan data tiga roadmap
-packages/ui       komponen kecil: ikon, judul, eyebrow, line break
-docs              dokumentasi yang sedang kamu baca
-assets/arsip      aset desain lama, tidak dipakai aplikasi
+apps/web           aplikasi React utama yang dilihat pengunjung
+packages/content   data teks, artikel blog, kontak, dan roadmap
+packages/ui        komponen kecil: ArrowIcon, IconSlot, Eyebrow, SectionTitle
+docs               panduan kerja dan catatan teknis tim
+assets/arsip       arsip aset desain lama yang tidak dibundel ke aplikasi
 ```
 
-## Istilah yang akan sering muncul
+## Istilah yang sering kamu temui
 
 | Istilah | Arti singkat |
 | --- | --- |
-| Workspace | Satu folder paket yang dikelola npm dari root repo |
+| Workspace | Paket di dalam satu repo yang dikelola bareng lewat npm |
 | Paket | Folder dengan `package.json` sendiri, misalnya `@ncode/content` |
-| Komponen | Fungsi React yang mengembalikan tampilan |
-| Hook | Fungsi React berawalan `use` untuk logika yang bisa dipakai ulang |
-| Route | Alamat URL yang dipetakan ke halaman |
+| Komponen | Fungsi React yang merender potongan tampilan |
+| Hook | Fungsi React berawalan `use` untuk mengelola state atau efek |
+| Route | Pemetaan alamat URL ke halaman |
 | Design token | Variabel CSS untuk warna, font, radius, dan bayangan |
-| SPA | Single Page Application, halaman berpindah tanpa reload penuh |
+| SPA | Single Page Application, perpindahan halaman berjalan mulus tanpa reload penuh |
 
-## Setelah membaca ini
+## Lanjut baca ke mana?
 
-Lanjut ke [03 — Memulai](03-memulai.md) untuk menjalankan project, lalu [04 — Struktur folder](04-struktur-folder.md) sebelum menambah file baru.
+Buka [03: Memulai](03-memulai.md) untuk menjalankan project di laptopmu, lalu cek [04: Struktur folder](04-struktur-folder.md) sebelum mulai mengedit file.

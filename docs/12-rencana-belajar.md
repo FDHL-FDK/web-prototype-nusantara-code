@@ -1,141 +1,59 @@
-# 12 — Rencana belajar
+# 12: Rencana Belajar Komunitas (4 Minggu)
 
-Rencana ini dibuat untuk anggota komunitas yang ingin belajar lewat project nyata. Perkirakan 3–4 jam per minggu. Setiap minggu ada tujuan, tugas, dan hasil yang bisa ditunjukkan.
+Panduan latihan ini disusun untuk anggota komunitas yang ingin belajar React, CSS modular, dan alur Git tim lewat proyek nyata. Perkiraan waktunya sekitar 3–4 jam per minggu.
 
-Aturan main:
+Aturan main latihan:
 
-- Kerjakan di branch sendiri.
-- Jangan takut salah; yang penting bisa dijelaskan.
-- Setiap akhir minggu, minta satu orang membaca perubahanmu.
-- Tulis catatan singkat: apa yang sulit, apa yang akhirnya dipahami.
+- Selalu kerjakan di **branch baru** milikmu, jangan langsung di `main`.
+- Kalau ada bagian yang membingungkan, tanyakan di PR atau diskusi tim.
+- Di akhir minggu, minta satu rekan mereview perubahanmu sebelum di-merge.
 
-## Minggu 1 — Menjalankan dan membaca project
+## Minggu 1: Menjalankan dan membaca alur repo
 
-**Tujuan:** bisa menjalankan aplikasi dan tahu ke mana harus melihat.
+**Target:** bisa menjalankan website secara lokal dan paham letak file pentingnya.
 
-Tugas:
+Latihan:
 
-1. Jalankan `npm install` dan `npm run dev`.
-2. Buka semua rute: `/`, `/roadmap/uiux`, `/roadmap/web-development`, `/roadmap/android-development`, dan satu URL salah.
-3. Ubah satu teks di `packages/content/src/site.ts`.
-4. Ubah satu warna token di `apps/web/src/styles/tokens.css`, lalu kembalikan.
-5. Jalankan `npm run typecheck` dan `npm run build`.
+1. Jalankan `npm install` lalu `npm run dev` dari root repo.
+2. Coba semua rute: `/`, `/roadmap/web-development`, `/blog/mulai-dari-proyek-kecil`, dan satu URL acak untuk melihat halaman 404.
+3. Ubah satu judul di `packages/content/src/site.ts`, lalu amati perubahannya di browser.
+4. Jalankan `npm run typecheck` dan `npm run check`.
 
-Hasil:
+## Minggu 2: Komponen, state, dan data terstruktur
 
-- Aplikasi berjalan di mesin sendiri.
-- Satu perubahan teks dan satu perubahan warna berhasil.
-- Bisa menjelaskan perbedaan `packages/content` dan `apps/web`.
+**Target:** paham cara kerja props, state, dan pemisahan data di `@ncode/content`.
 
-Pertanyaan untuk diri sendiri:
+Latihan:
 
-- File apa yang pertama kali dimuat browser?
-- Di mana teks hero disimpan?
-- Kenapa mengubah satu token memengaruhi banyak bagian?
+1. Baca `Contact.tsx` dan `Blog.tsx`. Pahami bagaimana pilihan topik mengubah state tombol salin dan bagaimana artikel dikirim ke `/blog/:slug`.
+2. Tambahkan satu catatan komunitas baru di `packages/content/src/articles.ts`.
+3. Cek apakah kartu baru tampil di landing page dan bisa dibuka di `/blog/<slug-baru>`.
 
-## Minggu 2 — Komponen dan state
+## Minggu 3: CSS modular, responsif, dan aksesibilitas
 
-**Tujuan:** paham props, state, dan daftar.
+**Target:** bisa merapikan tampilan di satu section tanpa merusak section lain.
 
-Tugas:
+Latihan:
 
-1. Baca `Contact.tsx`. Jelaskan bagaimana tombol topik berubah.
-2. Baca `Discover.tsx` dan `DiscoverCard.tsx`. Gambarkan aliran data dari `site.ts` ke kartu.
-3. Tambahkan satu kartu carousel baru di `site.ts` dengan `preview.kind: "statement"`.
-4. Tambahkan satu postingan blog baru di `site.ts`.
-5. Pastikan jumlah indikator carousel menyesuaikan otomatis.
+1. Baca `docs/06-desain-dan-css.md` dan buka salah satu file CSS section di `apps/web/src/styles/`.
+2. Uji website di 4 ukuran layar: `1440px`, `1366×730` (laptop), `1024px` (tablet), dan `390px` (mobile).
+3. Uji navigasi hanya dengan keyboard (`Tab`, `Enter`, `Space`, dan panah kiri/kanan pada carousel).
+4. Pastikan tidak ada elemen terpotong atau overflow horizontal.
 
-Hasil:
+## Minggu 4: Menambah roadmap & alur Pull Request penuh
 
-- Satu kartu dan satu postingan baru tampil.
-- Bisa menjelaskan kenapa `key` harus unik.
-- Bisa menjelaskan kapan state dibutuhkan dan kapan tidak.
+**Target:** menyelesaikan satu kontribusi kecil lewat alur branch -> PR -> review -> merge.
 
-Latihan tambahan:
+Latihan:
 
-- Ubah urutan kartu. Apa yang terjadi pada indikator?
-- Hapus satu field dari data. Baca error TypeScript yang muncul.
+1. Buat branch baru dari `main` (misalnya `feat/tambah-tahap-web`).
+2. Tambahkan satu tahap belajar di `packages/content/src/roadmaps.ts` beserta ikon SVG-nya di `apps/web/public/assets/roadmap/`.
+3. Jalankan `npm run check` dan ambil screenshot desktop + mobile.
+4. Push branch ke GitHub, buka Pull Request ke `main`, lengkapi template PR, dan minta review dari anggota tim.
 
-## Minggu 3 — Tampilan dan aksesibilitas
+## Ide pengembangan lanjutan untuk proyek tim
 
-**Tujuan:** bisa mengubah tampilan tanpa merusak area lain.
-
-Tugas:
-
-1. Baca `docs/06-desain-dan-css.md`.
-2. Buka halaman di lebar 1440px, 1024px, dan 390px.
-3. Perbaiki satu masalah tampilan kecil di mobile, misalnya jarak atau teks yang terlalu rapat.
-4. Cek navigasi keyboard: Tab melalui menu, tombol carousel, dan indikator.
-5. Pastikan fokus terlihat dan tidak ada tombol tanpa label.
-
-Hasil:
-
-- Satu perbaikan tampilan yang bisa dijelaskan alasannya.
-- Screenshot sebelum dan sesudah.
-- Tidak ada perubahan di area yang tidak diminta.
-
-Pertanyaan untuk diri sendiri:
-
-- Breakpoint mana yang mengatur perubahan ini?
-- Token mana yang dipakai?
-- Apakah perubahan ini memengaruhi halaman roadmap?
-
-## Minggu 4 — Data, routing, dan pull request
-
-**Tujuan:** menambah konten terstruktur dan mengirim perubahan lewat alur tim.
-
-Tugas:
-
-1. Tambahkan satu tahap baru ke roadmap yang sudah ada.
-2. Siapkan ikon SVG untuk tahap tersebut.
-3. Pastikan halaman roadmap menampilkan tahap baru tanpa mengubah komponen.
-4. Jalankan `npm run check`.
-5. Buat branch, commit, push, dan pull request.
-6. Minta review dan tanggapi masukannya.
-
-Hasil:
-
-- Satu pull request yang lolos pemeriksaan.
-- Deskripsi pull request berisi cara menguji.
-- Bisa menjelaskan mengapa tidak perlu mengubah `RoadmapPage.tsx`.
-
-Tantangan lanjutan:
-
-- Tambahkan roadmap baru dengan slug sendiri.
-- Pastikan navigasi antar roadmap menandai halaman aktif.
-- Cek tampilan di mobile.
-
-## Kebiasaan yang dibangun
-
-| Kebiasaan | Cara latihan |
-| --- | --- |
-| Membaca sebelum menulis | Cari file terkait dulu, jangan langsung menambah file baru |
-| Perubahan kecil | Satu pull request satu tujuan |
-| Menjelaskan keputusan | Tulis alasan di deskripsi pull request |
-| Memeriksa sendiri | Jalankan `npm run check` sebelum minta review |
-| Menerima masukan | Tanya “kenapa” kalau belum paham, jangan setuju diam-diam |
-| Mendokumentasikan | Perbarui docs saat perilaku berubah |
-
-## Ide latihan berikutnya
-
-- Menambahkan halaman detail artikel blog.
-- Menambahkan filter kategori pada roadmap.
-- Menambahkan mode gelap berbasis token.
-- Menambahkan test untuk hook carousel.
-- Menambahkan ESLint dan Prettier sebagai pekerjaan tim.
-- Memecah `home.css` menjadi file per bagian kalau sudah terlalu besar.
-- Menambahkan gambar responsif dengan `srcset`.
-- Menambahkan halaman kontributor.
-
-## Cara meminta review
-
-Tulis pesan singkat:
-
-```text
-Halo, aku sudah menambahkan satu tahap ke roadmap web.
-Yang berubah: packages/content/src/roadmaps.ts dan satu ikon baru.
-Cara cek: buka /roadmap/web-development, lihat tahap terakhir.
-Yang masih ragu: ukuran ikon di mobile.
-```
-
-Reviewer jadi tahu harus melihat apa, dan kamu belajar menjelaskan pekerjaan sendiri.
+- Mengisi `site.contact.channelUrl` dengan link komunitas aktif atau menghubungkan form kontak ke Worker API.
+- Menambahkan backend CMS sederhana di Cloudflare Workers (D1 + R2) agar catatan blog dan roadmap bisa dikelola dinamis.
+- Menambahkan unit test untuk hook `useCarousel` dan helper pencarian data.
+- Menambahkan gambar responsif (`srcset`) atau format WebP untuk aset ilustrasi berukuran besar.

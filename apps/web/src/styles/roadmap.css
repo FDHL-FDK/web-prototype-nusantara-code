@@ -9,9 +9,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(1353px, calc(100% - 88px));
-  min-height: 518px;
-  margin: 46px auto 0;
+  width: min(1353px, calc(100% - 2 * var(--page-gutter)));
+  min-height: clamp(360px, 56vh, 518px);
+  margin: clamp(16px, 3vw, 46px) auto 0;
+  padding-bottom: clamp(40px, 6vh, 72px);
   border-radius: 30px;
   overflow: hidden;
   isolation: isolate;
@@ -25,40 +26,46 @@
   z-index: -1;
   background:
     radial-gradient(
-      ellipse 62% 48% at 50% 46%,
-      rgba(3, 40, 135, 0.5) 0%,
-      rgba(3, 40, 135, 0) 72%
+      ellipse 76% 62% at 50% 54%,
+      rgba(3, 32, 112, 0.62) 0%,
+      rgba(3, 32, 112, 0.16) 78%,
+      rgba(3, 32, 112, 0) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(4, 60, 210, 0.25) 0%,
-      rgba(6, 80, 230, 0.05) 55%,
-      rgba(4, 55, 190, 0.35) 100%
+      rgba(4, 34, 118, 0.56) 0%,
+      rgba(5, 48, 160, 0.44) 52%,
+      rgba(4, 34, 118, 0.62) 100%
     ),
-    url("../assets/hero-bg.png") center / cover no-repeat,
+    url("../assets/hero-bg.png") center center / cover no-repeat,
     var(--blue);
 }
 
+.rm-hero .site-nav a {
+  text-shadow: 0 2px 8px rgba(3, 24, 78, 0.5);
+}
+
 .rm-hero__title {
-  margin: 144px auto 0;
+  margin: clamp(44px, 11vh, 132px) auto 0;
   padding: 0 36px;
   font-family: "Poppins", var(--text);
-  font-size: clamp(36px, 6.4vw, 64px);
+  font-size: clamp(32px, 5.5vw, 64px);
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
   color: var(--white);
+  text-shadow: 0 2px 12px rgba(3, 24, 78, 0.45);
 }
 
 .rm-hero__sub {
   max-width: 828px;
-  margin: 24px auto 0;
+  margin: 20px auto 0;
   padding: 0 36px;
-  font-size: 20px;
+  font-size: clamp(16px, 1.5vw, 20px);
   line-height: 1.5;
   text-align: center;
   color: var(--white);
-  text-shadow: 0 1px 3px rgba(3, 28, 82, 0.45);
+  text-shadow: 0 2px 10px rgba(3, 24, 78, 0.55);
 }
 
 .rm-body {
@@ -66,14 +73,14 @@
   grid-template-columns: minmax(0, 1fr) 360px;
   align-items: start;
   gap: 36px;
-  width: min(1240px, calc(100% - 112px));
-  margin: 72px auto 0;
+  width: min(1240px, calc(100% - 2 * var(--page-gutter)));
+  margin: clamp(40px, 5vw, 72px) auto 0;
 }
 
 .rm-steps {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
   padding: 0;
   list-style: none;
 }
@@ -128,7 +135,7 @@
   line-height: 1.4;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--blue);
+  color: var(--blue-text);
 }
 
 .rm-step > div:last-child {
@@ -147,10 +154,10 @@
 .rm-step__desc {
   max-width: 540px;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 400;
   line-height: 1.55;
-  color: #586b87;
+  color: #4f617c;
 }
 
 .rm-side {
@@ -201,9 +208,9 @@
 .rm-card__text,
 .rm-card__body p {
   margin-top: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.6;
-  color: #586b87;
+  color: #4f617c;
 }
 
 .rm-card__body {
@@ -222,14 +229,14 @@
 }
 
 .rm-card--blue .rm-card__text {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--blue-soft-text);
 }
 
 .rm-switch {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  width: min(1240px, calc(100% - 112px));
+  width: min(1240px, calc(100% - 2 * var(--page-gutter)));
   margin: 56px auto 0;
 }
 
@@ -237,7 +244,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 20px;
+  min-height: 44px;
+  padding: 10px 20px;
   border: 1px solid #cddcf3;
   border-radius: 999px;
   background: var(--white);
@@ -252,7 +260,7 @@
 
 .rm-switch a:hover {
   border-color: var(--blue);
-  color: var(--blue);
+  color: var(--blue-text);
 }
 
 .roadmap-page .rm-switch a[aria-current="page"] {
@@ -265,7 +273,7 @@
   margin-top: 96px;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1120px) {
   .rm-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -284,23 +292,17 @@
 
 @media (max-width: 900px) {
   .rm-hero {
-    width: calc(100% - 32px);
-    margin-top: 16px;
     border-radius: 24px;
+    min-height: 0;
   }
 
   .rm-hero__title {
-    margin: 56px 20px 0;
+    margin: 40px 20px 0;
+    padding: 0;
   }
 
   .rm-hero__sub {
     padding: 0 20px;
-    font-size: 16px;
-  }
-
-  .rm-body {
-    width: calc(100% - 32px);
-    margin-top: 64px;
   }
 
   .rm-step {
@@ -326,10 +328,6 @@
 
   .rm-step__desc {
     max-width: none;
-  }
-
-  .rm-switch {
-    width: calc(100% - 32px);
   }
 
   .roadmap-page .site-footer {

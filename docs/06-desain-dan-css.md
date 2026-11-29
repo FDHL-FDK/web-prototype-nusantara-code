@@ -1,171 +1,73 @@
-# 06 — Desain dan CSS
+# 06: Desain dan CSS
 
 ## Prinsip styling
 
-1. **Token dulu, nilai langsung belakangan.** Warna, font, radius, dan bayangan utama ada di `tokens.css`.
-2. **Satu file untuk satu area.** Header, landing page, dan roadmap tidak saling menimpa.
-3. **Kelas mengikuti struktur.** `.card__title` lebih mudah dibaca daripada `.biru-besar`.
-4. **Tidak ada komentar di CSS.** Nama kelas dan pengelompokan file sudah menjelaskan perannya.
-5. **Desain desktop dipertahankan, mobile dibuat layak.** Versi lama berpatokan pada kanvas 1440px; kita menjaga tampilan itu sambil memperbaiki perilaku di layar kecil.
+1. **Token dulu, nilai langsung belakangan.** Warna, font, gutter halaman, radius, dan bayangan utama didefinisikan di `tokens.css`.
+2. **Satu file untuk satu area.** Tiap bagian punya CSS masing-masing supaya file tidak membengkak dan gampang diedit tanpa takut merusak section lain.
+3. **Nama kelas mengikuti struktur (BEM sederhana).** Contohnya `.post__title` atau `.contact__topic`.
+4. **Tampilan desktop terjaga, laptop & mobile tetap lega.** Ukuran tinggi dan spacing memakai `clamp()` serta `min()` supaya di layar laptop (misalnya `1366×768`) maupun ponsel (`390px`) konten tidak menempel ke tepi atau terlihat terlalu zoom.
 
 ## Urutan pemuatan CSS
 
-`apps/web/src/main.tsx` memuat CSS dengan urutan:
+`apps/web/src/main.tsx` memuat stylesheet dengan urutan berikut:
 
 ```text
 tokens.css
 header.css
-home.css
+hero.css
+discover.css
+about.css
+services.css
+blog.css
+contact.css
+footer.css
 roadmap.css
+blog-detail.css
 ```
 
-Urutan ini penting:
+Taruh CSS baru di file area yang sesuai (atau buat file baru dan impor di `main.tsx`), jangan mengimpor CSS acak dari dalam file komponen.
 
-- `tokens.css` menyiapkan variabel, reset, dan gaya dasar,
-- `header.css` hanya mengatur header,
-- `home.css` mengatur landing page,
-- `roadmap.css` mengatur halaman roadmap dan menimpa footer khusus roadmap.
+## Design token utama (`tokens.css`)
 
-Jangan memuat CSS dari dalam komponen. Semua gaya masuk lewat `main.tsx` agar urutannya bisa diprediksi.
-
-## Design token
-
-Token utama di `apps/web/src/styles/tokens.css`:
-
-| Token | Nilai | Dipakai untuk |
+| Token | Nilai | Kegunaan |
 | --- | --- | --- |
-| `--blue` | `#0866f5` | Warna brand utama |
-| `--blue-deep` | `#0083e0` | Tombol utama di hero |
-| `--blue-soft` | `#cde1ff` | Teks nomor pada kartu biru |
-| `--navy` | `#102c58` | Teks utama |
-| `--slate` | `#586b87` | Teks pendukung |
-| `--line` | `#dde7f5` | Garis dan border kartu |
-| `--sky` | `#f2f7ff` | Latar bagian roadmap dan kontak |
-| `--sky-2` | `#e8f2ff` | Latar preview kartu |
+| `--blue` | `#0866f5` | Warna brand utama dan latar aksen |
+| `--blue-deep` | `#0070c0` | Tombol CTA hero (kontras >= 4.5:1 dengan teks putih) |
+| `--blue-text` | `#0657d6` | Teks/ikon biru di atas latar putih atau biru sangat muda |
+| `--blue-soft-text` | `#f5f9ff` | Teks pendukung di atas latar `--blue` |
+| `--navy` | `#102c58` | Teks judul dan isi utama |
+| `--slate` | `#586b87` | Teks deskripsi |
+| `--line` | `#dde7f5` | Border kartu |
+| `--sky` | `#f2f7ff` | Latar blok roadmap, kontak, dan halaman subrute |
+| `--sky-2` | `#e8f2ff` | Latar preview kartu pertama & chip tentang |
 | `--lilac` | `#e9eeff` | Latar preview kartu kedua |
-| `--white` | `#ffffff` | Latar utama |
-| `--display` | Archivo Black | Judul besar |
-| `--text` | Inter | Teks isi |
-| `--logo` | Poppins | Logo dan navigasi |
-| `--badge` | Acme | Badge di hero |
+| `--white` | `#ffffff` | Latar utama halaman |
+| `--page-gutter` | `clamp(16px, 2.8vw, 44px)` | Jarak kiri-kanan shell `.page` agar tidak mentok tepi layar |
 
-Kalau ingin mengganti identitas visual, mulai dari token. Hindari mengganti warna satu per satu di banyak kelas.
+## Breakpoint responsif
 
-## Konvensi kelas
+Setiap file CSS mengatur breakpoint-nya sendiri di bagian bawah file agar perubahan lokal tidak bocor ke halaman lain:
 
-Project memakai BEM sederhana:
+- **`1440px+`**: lebar penuh `.page` mencapai `1440px` dengan margin luar simetris.
+- **`~960px`–`1439px` (laptop & tablet landscape)**: `--page-gutter` memberi ruang kiri-kanan yang jelas; tinggi hero menyesuaikan viewport (`calc(100svh - 56px)`) sehingga awan kanan-kiri dan tombol CTA tetap terlihat utuh tanpa terpotong; `.about` tetap dibatasi `min(1280px, 100%)`.
+- **`<= 1120px` (tablet)**: sidebar roadmap turun ke bawah daftar tahap, `.services__grid` menjadi 1 kolom (di `<= 1080px`), dan `.blog__grid` berubah menjadi grid 2 kolom.
+- **`<= 900px` / `<= 720px` (mobile)**: seluruh grid menyusun 1 kolom, header bertumpuk rapi, padding mengecil ke skala mobile.
 
-```text
-block
-block__element
-block--modifier
-```
+## Ukuran ikon dan aset
 
-Contoh nyata:
+- Ikon SVG pada bagian Tentang Komunitas (`.about__icon`) memakai kotak `40×40px` dengan `padding: 9px` supaya bentuk SVG di dalamnya punya ruang napas dan tidak menempel ke sudut kotak.
+- Gambar latar CSS berada di `apps/web/src/assets`, sedangkan ikon dan ilustrasi komponen `<img>` berada di `apps/web/public/assets` dan diakses lewat `asset()`.
 
-| Kelas | Arti |
-| --- | --- |
-| `.card` | Blok kartu |
-| `.card__title` | Judul di dalam kartu |
-| `.card__preview--blue` | Variasi preview berwarna biru |
-| `.rm-step` | Blok tahap roadmap |
-| `.rm-step__num` | Label nomor tahap |
-| `.rm-step__icon` | Ikon tahap |
+## Aksesibilitas yang dijaga
 
-Aturan praktis:
+- Pairing warna teks penting diperiksa terhadap standar kontras WCAG AA (`>= 4.5:1` untuk teks normal, `>= 3:1` untuk teks besar).
+- Elemen interaktif (tautan navigasi, tombol kontak, link kartu, dan dot carousel) memiliki area sentuh minimal `44×44px`.
+- Semua kontrol dapat diakses lewat keyboard (`Tab`, `Enter`, `Space`, dan panah kiri/kanan pada carousel) dengan indikator `:focus-visible` yang jelas.
+- Animasi transisi dinonaktifkan otomatis jika pengguna mengaktifkan `prefers-reduced-motion`.
 
-- Jangan membuat selector lebih dari tiga tingkat.
-- Jangan memakai `!important` kecuali untuk prefers-reduced-motion.
-- Jangan memberi style berdasarkan tag jika kelas sudah tersedia.
-- Untuk state, pakai `is-` seperti `.is-active`, `.is-open`, `.is-fade-start`.
+## Checklist sebelum membuka PR tampilan
 
-## Breakpoint
-
-| Breakpoint | Perilaku |
-| --- | --- |
-| `> 1439px` | Kanvas desktop penuh, ukuran mengikuti desain 1440px |
-| `<= 1439px` | Lebar section dibuat fleksibel, tinggi minimum dipertahankan |
-| `<= 1180px` | Sidebar roadmap turun ke bawah daftar tahap |
-| `<= 900px` | Layout satu kolom, header bertumpuk, kartu carousel menyesuaikan lebar layar |
-
-Breakpoint ditulis di file area masing-masing, bukan di satu file global. Dengan begitu, mengubah roadmap tidak berisiko mengubah landing page.
-
-## Font
-
-Font dimuat dari Google Fonts di `apps/web/index.html`:
-
-- **Archivo Black** untuk judul ekspresif,
-- **Inter** untuk teks isi,
-- **Poppins** untuk logo, navigasi, dan halaman roadmap,
-- **Acme** untuk badge hero.
-
-Kalau menambah ketebalan atau gaya baru, perbarui URL font di `index.html`. Jangan menambahkan `@import` di CSS karena memperlambat pemuatan awal.
-
-## Gambar dan aset
-
-Ada dua tempat aset:
-
-| Tempat | Cara pakai | Contoh |
-| --- | --- | --- |
-| `apps/web/src/assets` | Dirujuk dari CSS dengan path relatif | `url("../assets/hero-bg.png")` |
-| `apps/web/public/assets` | Dirujuk dari komponen lewat `asset()` | `asset("roadmap-web.png")` |
-
-Kenapa dipisah:
-
-- Gambar latar besar lebih rapi kalau diproses Vite lewat CSS,
-- Ikon dan gambar roadmap lebih mudah diganti tanpa menyentuh CSS,
-- `asset()` menghormati `base` Vite sehingga aman dipasang di subfolder.
-
-Jangan menulis:
-
-```tsx
-<img src="/assets/roadmap-web.png" />
-```
-
-Pakai:
-
-```tsx
-<img src={asset("roadmap-web.png")} />
-```
-
-## Aksesibilitas
-
-Yang sudah diterapkan:
-
-- Setiap section punya `aria-labelledby` yang menunjuk judulnya.
-- Gambar dekoratif memakai `alt=""` dan `aria-hidden` pada pembungkusnya.
-- Tombol carousel punya `aria-label`.
-- Indikator carousel bisa difokuskan dan diaktifkan dengan keyboard.
-- Track carousel bisa digeser dengan panah kiri dan kanan.
-- Menu aktif memakai `aria-current`.
-- Ada `:focus-visible` dengan outline yang jelas.
-- Animasi dimatikan saat pengguna memilih `prefers-reduced-motion`.
-
-Yang perlu dijaga saat mengubah tampilan:
-
-- Jangan menghapus `aria-label` dari tombol ikon.
-- Jangan membuat teks abu-abu terlalu terang di atas putih.
-- Jangan mengandalkan warna saja untuk menandai state.
-- Pastikan urutan tab masuk akal.
-
-## Motion
-
-Transisi yang dipakai pendek, sekitar 0,18–0,25 detik, dan hanya untuk:
-
-- perubahan posisi kartu,
-- bayangan saat hover,
-- garis bawah menu,
-- perpindahan tombol sedikit ke atas.
-
-Tidak ada animasi masuk yang rumit. Fokus utama tetap keterbacaan.
-
-## Checklist sebelum mengumpulkan perubahan tampilan
-
-- [ ] Warna memakai token, bukan nilai hex baru tanpa alasan.
-- [ ] Kelas mengikuti BEM dan tidak menimpa area lain.
-- [ ] Tampilan dicek di lebar 1440px, 1024px, dan 390px.
-- [ ] Teks tidak terpotong dan tombol tetap bisa diklik.
-- [ ] Fokus keyboard terlihat.
-- [ ] Gambar memakai `asset()` atau path CSS yang benar.
-- [ ] Tidak ada komentar di CSS atau TSX.
-- [ ] `npm run check` lolos.
+- [ ] Pakai token di `tokens.css` (jangan hardcode hex baru tanpa alasan).
+- [ ] Cek tampilan di layar lebar (`1440px`), laptop (`1366×768`), tablet (`1024px`), dan mobile (`390px`).
+- [ ] Pastikan tidak ada scroll horizontal dan tidak ada teks atau ikon yang terpotong.
+- [ ] Pastikan fokus keyboard terlihat dan `npm run check` lolos.

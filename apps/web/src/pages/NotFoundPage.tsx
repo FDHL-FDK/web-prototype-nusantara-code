@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 export function NotFoundPage() {
-  usePageMeta("Halaman tidak ditemukan — Nusantara Code");
+  usePageMeta("Halaman tidak ditemukan | Nusantara Code");
 
   return (
     <main className="not-found">

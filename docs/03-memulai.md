@@ -1,147 +1,85 @@
-# 03 — Memulai
+# 03: Memulai Project di Lokal
 
-## Prasyarat
+## Yang perlu disiapkan
 
-- **Node.js 20 atau lebih baru**
-- **npm 10 atau lebih baru**
-- Git
+- **Node.js 20+**
+- **npm 10+**
+- **Git**
 
-Cek versi yang terpasang:
+Pastikan versinya cukup dengan perintah:
 
 ```bash
 node -v
 npm -v
 ```
 
-Kalau Node masih di bawah 20, pasang versi LTS terbaru. Project ini memakai React 19, Vite 6, dan TypeScript 5.
+## Instalasi awal
 
-## Instalasi
-
-Dari root repository:
+Dari folder root repository:
 
 ```bash
 npm install
 ```
 
-Perintah ini memasang dependensi untuk semua workspace dan membuat tautan lokal untuk `@ncode/content` dan `@ncode/ui`.
+Perintah ini memasang dependensi untuk semua workspace sekaligus menyambungkan `@ncode/content` dan `@ncode/ui`.
 
-Kalau prosesnya lama, itu normal pada pemasangan pertama. Jangan menekan Ctrl+C di tengah jalan karena lockfile bisa tertinggal setengah jadi.
-
-## Menjalankan aplikasi
+## Menjalankan server development
 
 ```bash
 npm run dev
 ```
 
-Vite akan menampilkan alamat lokal, biasanya:
+Setelah Vite siap, buka alamat yang muncul di terminal (biasanya `http://localhost:5173`). Perubahan apa pun di `apps/web`, `packages/content`, atau `packages/ui` akan langsung tampil di browser.
 
-```text
-http://localhost:5173
-```
+## Daftar perintah yang sering dipakai
 
-Buka alamat itu di browser. Setiap perubahan file di `apps/web`, `packages/content`, atau `packages/ui` akan langsung terlihat tanpa reload manual.
-
-Untuk berhenti, tekan `Ctrl+C` di terminal.
-
-## Perintah yang tersedia
-
-| Perintah | Yang terjadi |
+| Perintah | Fungsinya |
 | --- | --- |
-| `npm run dev` | Menjalankan dev server Vite |
-| `npm run build` | Typecheck seluruh aplikasi lalu membuat build produksi |
-| `npm run preview` | Menyajikan hasil build dari `apps/web/dist` |
-| `npm run typecheck` | Memeriksa tipe tanpa membuat build |
-| `npm run check` | Typecheck lalu build; dipakai sebelum pull request |
+| `npm run dev` | Menjalankan dev server lokal |
+| `npm run build` | Mengecek TypeScript lalu membuild output produksi |
+| `npm run preview` | Menjalankan hasil build dari `apps/web/dist` di lokal |
+| `npm run typecheck` | Mengecek tipe TypeScript saja |
+| `npm run check` | Menjalankan `typecheck` + `build` sebelum kamu push atau buka PR |
 
-Semua perintah dijalankan **dari root repo**, bukan dari dalam `apps/web`.
+Selalu jalankan perintah di atas dari **root repo**, bukan dari dalam folder `apps/web`.
 
-## Mencoba build produksi
+## Mencoba latihan pertama
 
-```bash
-npm run build
-npm run preview
-```
+Supaya langsung kebayang alurnya, coba latihan kecil ini (di branch uji coba sendiri):
 
-Build akan gagal kalau ada kesalahan TypeScript. Ini disengaja supaya kesalahan tipe tidak lolos ke produksi.
+1. Buka `packages/content/src/site.ts`, ubah teks `site.hero.cta.label`, simpan, dan lihat perubahannya di browser.
+2. Buka `apps/web/src/styles/tokens.css`, ubah warna `--blue`, lihat efeknya ke tombol dan link, lalu kembalikan lagi.
+3. Jalankan `npm run check` untuk melihat bagaimana TypeScript dan Vite memeriksa proyek.
 
-Hasil build ada di:
+## Masalah yang sering kejadian
 
-```text
-apps/web/dist
-```
+### `Cannot find module '@ncode/content'`
 
-Folder itu tidak di-commit karena sudah masuk `.gitignore`.
+Biasanya `npm install` belum dijalankan dari root repo setelah struktur workspace berubah. Jalankan `npm install` dari root.
 
-## Perubahan pertama yang aman
+### `npm run build` gagal padahal `npm run dev` jalan
 
-Coba ubah satu teks di `packages/content/src/site.ts`, misalnya `site.hero.cta.label`. Simpan, lalu lihat browser. Kalau teks berubah, artinya alur konten ke tampilan sudah kamu pahami.
+Dev server Vite tidak memblokir error TypeScript. Saat `npm run build` atau `npm run check` berjalan, `tsc --noEmit` memeriksa seluruh tipe lebih dulu. Jalankan `npm run typecheck` dan perbaiki mulai dari error paling atas.
 
-Setelah itu coba ubah warna utama di `apps/web/src/styles/tokens.css` pada variabel `--blue`. Hampir seluruh halaman akan mengikuti karena semua area memakai token yang sama.
+### Gambar atau ikon tidak muncul
 
-## Masalah umum
+- Gambar latar yang dipakai CSS disimpan di `apps/web/src/assets` dan dipanggil pakai path relatif CSS (`url("../assets/...")`).
+- Ikon/gambar yang dipakai di komponen `<img>` disimpan di `apps/web/public/assets` dan dipanggil lewat helper `asset("nama-file.png")`.
 
-### `npm install` berhenti atau timeout
+### TypeScript protes soal impor tipe
 
-- Pastikan koneksi stabil.
-- Hapus `node_modules` dan `package-lock.json` hanya jika pemasangan benar-benar rusak.
-- Jalankan ulang `npm install`.
-- Kalau memakai proxy kantor atau kampus, atur registry npm terlebih dahulu.
-
-### Port 5173 sudah dipakai
-
-Vite otomatis memilih port berikutnya. Kalau ingin port tertentu:
-
-```bash
-npm run dev -- --port 3000
-```
-
-### Halaman putih tanpa error di terminal
-
-1. Buka console browser.
-2. Pastikan kamu membuka alamat dari Vite, bukan file `index.html` langsung.
-3. Jalankan `npm run typecheck` untuk melihat kesalahan tipe.
-4. Pastikan `npm install` selesai tanpa error.
-
-### Refresh di `/roadmap/uiux` menghasilkan 404
-
-Itu perilaku server statis yang belum dikonfigurasi untuk SPA. Saat development Vite sudah menangani ini. Untuk produksi, lihat [09 — Deployment](09-deployment.md).
-
-### Gambar tidak muncul
-
-- Gambar yang dipakai di CSS berada di `apps/web/src/assets` dan diimpor lewat path relatif CSS.
-- Gambar yang dipakai lewat `<img>` berada di `apps/web/public/assets` dan diakses dengan helper `asset()`.
-- Jangan menulis `/assets/...` langsung di komponen karena akan bermasalah saat aplikasi dipasang di subfolder.
-
-### Font terlihat berbeda
-
-Google Fonts dimuat dari `apps/web/index.html`. Kalau jaringan memblokir `fonts.googleapis.com`, browser akan memakai font cadangan. Tampilan tetap bisa dipakai, tetapi ukuran teks bisa bergeser.
-
-### TypeScript mengeluh soal impor tipe
-
-Project memakai `verbatimModuleSyntax`. Kalau hanya mengimpor tipe, tulis:
+Repo ini memakai `verbatimModuleSyntax`. Kalau yang diimpor hanya tipe/interface, pakai `import type`:
 
 ```ts
 import type { Roadmap } from "@ncode/content";
 ```
 
-Bukan:
+### Gaya penulisan kode
 
-```ts
-import { Roadmap } from "@ncode/content";
-```
-
-## Editor yang nyaman dipakai
-
-Visual Studio Code dengan ekstensi TypeScript bawaan sudah cukup. Yang membantu:
-
-- **ESLint** kalau nanti aturan lint ditambahkan,
-- **Prettier** kalau tim sepakat memakai formatter,
-- **Error Lens** untuk melihat kesalahan tipe langsung di baris kode.
-
-Saat ini repo belum mengunci formatter agar anggota baru tidak terbebani konfigurasi tambahan. Ikuti gaya file di sekitarnya: dua spasi, tanda kutip ganda, dan tanpa komentar.
+Saat ini repo belum mengunci ESLint atau Prettier supaya anggota baru tidak langsung pusing oleh setup linter. Cukup ikuti kerapian file di sekitarnya: indentasi 2 spasi dan tanda kutip ganda.
 
 ## Langkah berikutnya
 
-- Pahami isi folder: [04 — Struktur folder](04-struktur-folder.md)
-- Pahami alur React: [05 — Alur aplikasi](05-alur-aplikasi.md)
-- Mulai berkontribusi: [08 — Kontribusi](08-kontribusi.md)
+- Kenali peta folder: [04: Struktur folder](04-struktur-folder.md)
+- Pahami alur React & routing: [05: Alur aplikasi](05-alur-aplikasi.md)
+- Pelajari alur branch & Pull Request: [08: Kontribusi](08-kontribusi.md)

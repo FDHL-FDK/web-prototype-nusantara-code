@@ -63,21 +63,21 @@ export const roadmaps: Roadmap[] = [
     steps: [
       {
         number: "TAHAP 01",
-        title: "HTML — Struktur Website",
+        title: "HTML: Struktur Website",
         description:
           "Mempelajari dasar HTML untuk membuat struktur halaman web, seperti judul, paragraf, gambar, tautan, dan formulir",
         icon: "roadmap/step-web-01.svg",
       },
       {
         number: "TAHAP 02",
-        title: "CSS — Desain Website",
+        title: "CSS: Desain Website",
         description:
           "Mempelajari cara mempercantik tampilan website dengan mengatur warna, ukuran, tata letak, dan desain responsif",
         icon: "roadmap/step-web-02.svg",
       },
       {
         number: "TAHAP 03",
-        title: "JavaScript — Interaktivitas",
+        title: "JavaScript: Interaktivitas",
         description:
           "Mempelajari JavaScript untuk membuat website lebih interaktif melalui variabel, fungsi, perulangan, DOM, dan pengelolaan data",
         icon: "roadmap/step-web-03.svg",

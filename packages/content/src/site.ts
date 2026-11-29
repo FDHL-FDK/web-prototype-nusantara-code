@@ -1,22 +1,23 @@
 import type { SiteContent } from "./types";
+import { articles } from "./articles";
 
 export const site: SiteContent = {
   name: "Nusantara Code",
-  title: "Nusantara Code — Connecting People Through Technology",
+  title: "Nusantara Code: Connecting People Through Technology",
   description:
-    "Nusantara Code — tempat orang bertemu ide: belajar hal baru, membangun proyek kecil, lalu membagikannya.",
+    "Nusantara Code: tempat orang bertemu ide, belajar hal baru, membangun proyek kecil, lalu membagikannya.",
   tagline: "Learn. Build. Connect.",
   nav: [
     { id: "home", label: "Beranda" },
     { id: "about", label: "Tentang Komunitas" },
     { id: "roadmap", label: "Roadmap" },
-    { id: "contact", label: "Contact us" },
+    { id: "contact", label: "Kontak" },
   ],
   hero: {
     badge: "Universitas Nusantara PGRI Kediri",
     title: ["Connecting People Through", "Technology."],
     cta: {
-      label: "EXPLORE NOW",
+      label: "PILIH ROADMAP",
       href: "#roadmap",
     },
   },
@@ -85,7 +86,7 @@ export const site: SiteContent = {
     ],
   },
   about: {
-    chip: "</> TENTANG KAMI",
+    chip: "TENTANG KAMI",
     title: ["Ruang belajar", "teknologi untuk Indonesia."],
     description:
       "Nusantara Code adalah tempat orang bertemu ide: belajar hal baru, membangun proyek kecil, lalu membagikannya. Kami percaya kemajuan digital tumbuh paling cepat saat dikerjakan bersama.",
@@ -159,51 +160,29 @@ export const site: SiteContent = {
     ],
   },
   blog: {
-    eyebrow: "NOTES FROM THE JOURNEY / BLOG",
-    title: "Ideas worth passing on.",
-    posts: [
-      {
-        eyebrow: "01 / LEARNING",
-        title: "Your first project starts small.",
-        description:
-          "A practical way to turn curiosity into a working first version.",
-        linkLabel: "Read article",
-        href: "#contact",
-      },
-      {
-        eyebrow: "02 / BUILDING",
-        title: "Make your work easy to understand.",
-        description:
-          "Show the problem, the process, and what you learned along the way.",
-        linkLabel: "Read article",
-        href: "#contact",
-      },
-      {
-        eyebrow: "03 / COMMUNITY",
-        title: "Better questions. Better together.",
-        description:
-          "Simple habits for learning and sharing with other curious minds.",
-        linkLabel: "Read article",
-        href: "#contact",
-      },
-    ],
+    eyebrow: "CATATAN KOMUNITAS / BLOG",
+    title: "Catatan yang layak dibagikan.",
+    posts: articles,
   },
   contact: {
-    eyebrow: "LET’S CONNECT / CONTACT",
-    title: ["Your next idea", "starts with a conversation."],
+    eyebrow: "TERHUBUNG / KONTAK",
+    title: ["Punya ide atau pertanyaan", "untuk komunitas?"],
     description: [
-      "A website, an interface, or a mobile experience.",
-      "Find a starting point and explore what comes next.",
+      "Pilih topik yang paling dekat dengan minatmu,",
+      "lalu siapkan pesan singkat untuk diskusi bareng.",
     ],
-    question: "What would you like to build?",
-    buttonLabel: "Choose a project topic",
-    topics: ["Website", "Interface / UI", "Mobile app", "Something else"],
-    note: "Interactive preview only. No messages are sent.",
+    question: "Topik apa yang ingin kamu bahas?",
+    topics: ["Website", "UI/UX Design", "Aplikasi Android", "Kontribusi Repo"],
+    channelUrl: "",
+    channelLabel: "Buka kanal komunitas",
+    copyButtonLabel: "Salin ringkasan topik",
+    pendingLabel: "Tautan kanal langsung komunitas segera ditambahkan.",
+    note: "Klik salah satu topik di atas, lalu salin draf pesan untuk dikirim saat menghubungi pengurus komunitas.",
   },
   footer: {
     brand: "NUSANTARA CODE",
     tagline: "Learn. Build. Connect.",
-    homeAction: "Back to top ↑",
-    roadmapAction: "Back to homepage →",
+    homeAction: "Kembali ke atas",
+    roadmapAction: "Kembali ke beranda",
   },
 };
