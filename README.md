@@ -21,7 +21,7 @@ Prasyarat: **Node.js 20+** dan **npm 10+**.
 
 ```bash
 git clone <url-repo>
-cd "nusantara-code(ncode)"
+cd "directory-name"
 npm install
 npm run dev
 ```
