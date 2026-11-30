@@ -11,7 +11,7 @@ export function RoadmapPage() {
   const roadmap = findRoadmap(slug);
 
   usePageMeta(
-    roadmap ? `${roadmap.title} Roadmap | Nusantara Code` : "Halaman tidak ditemukan | Nusantara Code",
+    roadmap ? `Roadmap ${roadmap.title} | Nusantara Code` : "Halaman tidak ditemukan | Nusantara Code",
     roadmap?.subtitle
   );
 
@@ -64,7 +64,6 @@ export function RoadmapPage() {
                   className="rm-card__img"
                   src={asset(card.image)}
                   alt={card.imageAlt}
-                  loading="lazy"
                   decoding="async"
                 />
                 <div className="rm-card__head">

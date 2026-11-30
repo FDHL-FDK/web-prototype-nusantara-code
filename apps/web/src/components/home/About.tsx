@@ -1,5 +1,6 @@
 import { site } from "@ncode/content";
 import { LineBreaks } from "@ncode/ui";
+import aboutArt from "../../assets/about-art.png";
 import { asset } from "../../lib/asset";
 
 const featureIcons = {
@@ -10,8 +11,21 @@ const featureIcons = {
 
 export function About() {
   return (
-    <section className="about" id="about" aria-labelledby="about-title">
-      <div className="about__art" aria-hidden="true" />
+    <section
+      className="about"
+      id="about"
+      aria-labelledby="about-title"
+      data-reveal="about"
+    >
+      <div className="about__art" aria-hidden="true">
+        <img
+          className="about__img"
+          src={aboutArt}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
 
       <div className="about__content">
         <p className="about__chip">{site.about.chip}</p>

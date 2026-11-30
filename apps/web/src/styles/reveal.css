@@ -1,0 +1,153 @@
+[data-reveal] {
+  transition:
+    opacity 0.48s var(--ease-smooth),
+    transform 0.56s var(--ease-smooth);
+  will-change: opacity, transform;
+}
+
+[data-reveal][data-reveal-state="out"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+[data-reveal][data-reveal-state="in"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about__art {
+  transition:
+    opacity 0.52s var(--ease-smooth),
+    transform 0.62s var(--ease-smooth);
+}
+
+[data-reveal="about"][data-reveal-state="out"] .about__art {
+  opacity: 0;
+  transform: translateX(-18px);
+}
+
+[data-reveal="about"][data-reveal-state="in"] .about__art {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.about__features li {
+  transition:
+    opacity 0.42s var(--ease-smooth),
+    transform 0.5s var(--ease-smooth);
+}
+
+[data-reveal="about"][data-reveal-state="out"] .about__features li {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+[data-reveal="about"][data-reveal-state="in"] .about__features li {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.services__list-item {
+  transition:
+    opacity 0.4s var(--ease-smooth),
+    transform 0.48s var(--ease-smooth);
+}
+
+[data-reveal="services"][data-reveal-state="out"] .services__list-item {
+  opacity: 0;
+  transform: translateX(14px);
+}
+
+[data-reveal="services"][data-reveal-state="in"] .services__list-item {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.blog .post-featured {
+  transition:
+    opacity 0.46s var(--ease-smooth),
+    transform 0.54s var(--ease-smooth);
+}
+
+[data-reveal="blog"][data-reveal-state="out"] .post-featured {
+  opacity: 0;
+  transform: scale(0.985) translateY(10px);
+}
+
+[data-reveal="blog"][data-reveal-state="in"] .post-featured {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.blog .post-item {
+  transition:
+    opacity 0.42s var(--ease-smooth),
+    transform 0.5s var(--ease-smooth);
+}
+
+[data-reveal="blog"][data-reveal-state="out"] .post-item {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+[data-reveal="blog"][data-reveal-state="in"] .post-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-reveal="about"][data-reveal-state="in"] .about__features li:nth-child(1),
+[data-reveal="services"][data-reveal-state="in"] .services__list-item:nth-child(1) {
+  transition-delay: 50ms;
+}
+
+[data-reveal="about"][data-reveal-state="in"] .about__features li:nth-child(2),
+[data-reveal="services"][data-reveal-state="in"] .services__list-item:nth-child(2),
+[data-reveal="blog"][data-reveal-state="in"] .post-item:nth-child(1) {
+  transition-delay: 120ms;
+}
+
+[data-reveal="about"][data-reveal-state="in"] .about__features li:nth-child(3),
+[data-reveal="services"][data-reveal-state="in"] .services__list-item:nth-child(3),
+[data-reveal="blog"][data-reveal-state="in"] .post-item:nth-child(2) {
+  transition-delay: 190ms;
+}
+
+@media (max-width: 760px) {
+  [data-reveal] {
+    transition-duration: 0.32s;
+  }
+
+  [data-reveal][data-reveal-state="out"],
+  [data-reveal="about"][data-reveal-state="out"] .about__art,
+  [data-reveal="about"][data-reveal-state="out"] .about__features li,
+  [data-reveal="services"][data-reveal-state="out"] .services__list-item,
+  [data-reveal="blog"][data-reveal-state="out"] .post-featured,
+  [data-reveal="blog"][data-reveal-state="out"] .post-item {
+    transform: translateY(8px);
+  }
+
+  [data-reveal="about"][data-reveal-state="in"] .about__features li:nth-child(2),
+  [data-reveal="services"][data-reveal-state="in"] .services__list-item:nth-child(2),
+  [data-reveal="blog"][data-reveal-state="in"] .post-item:nth-child(1) {
+    transition-delay: 50ms;
+  }
+
+  [data-reveal="about"][data-reveal-state="in"] .about__features li:nth-child(3),
+  [data-reveal="services"][data-reveal-state="in"] .services__list-item:nth-child(3),
+  [data-reveal="blog"][data-reveal-state="in"] .post-item:nth-child(2) {
+    transition-delay: 90ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  .about__art,
+  .about__features li,
+  .services__list-item,
+  .blog .post-featured,
+  .blog .post-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

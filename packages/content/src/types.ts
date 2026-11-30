@@ -12,51 +12,62 @@ export interface HeroContent {
   };
 }
 
-export interface DiscoverSnippetPreview {
-  kind: "snippet";
-  lines: {
-    index: string;
-    text: string;
-  }[];
-}
-
-export interface DiscoverBoardPreview {
-  kind: "board";
+export interface DiscoverScheduleItem {
+  week: string;
   title: string;
-  status: string;
-  milestones: {
-    label: string;
-    value: string;
-    tone: "ideate" | "create" | "launch";
-  }[];
+  detail: string;
 }
 
-export interface DiscoverStatementPreview {
-  kind: "statement";
-  label: string;
-  title: string[];
+export interface DiscoverScheduleDetail {
+  kind: "schedule";
+  heading: string;
+  weeks: DiscoverScheduleItem[];
 }
 
-export type DiscoverPreview =
-  | DiscoverSnippetPreview
-  | DiscoverBoardPreview
-  | DiscoverStatementPreview;
+export interface DiscoverChecklistItem {
+  title: string;
+  detail: string;
+}
 
-export interface DiscoverCard {
+export interface DiscoverChecklistDetail {
+  kind: "checklist";
+  heading: string;
+  items: DiscoverChecklistItem[];
+}
+
+export interface DiscoverRoleItem {
+  role: string;
+  summary: string;
+}
+
+export interface DiscoverTeamDetail {
+  kind: "team";
+  heading: string;
+  roles: DiscoverRoleItem[];
+  highlightTitle: string;
+  highlightNote: string;
+}
+
+export type DiscoverTrackDetail =
+  | DiscoverChecklistDetail
+  | DiscoverTeamDetail
+  | DiscoverScheduleDetail;
+
+export interface DiscoverTrack {
   id: string;
-  eyebrow: string;
+  tabLabel: string;
+  kicker: string;
   title: string;
-  description: string[];
+  description: string;
   linkLabel: string;
   href: string;
-  preview: DiscoverPreview;
+  detail: DiscoverTrackDetail;
 }
 
 export interface DiscoverContent {
-  eyebrow: string;
   title: string;
   description: string;
-  cards: DiscoverCard[];
+  tracks: DiscoverTrack[];
 }
 
 export interface AboutFeature {
@@ -80,7 +91,6 @@ export interface ApproachContent {
   eyebrow: string;
   title: string[];
   description: string;
-  steps: string[];
   cta: {
     label: string;
     href: string;
@@ -88,7 +98,7 @@ export interface ApproachContent {
 }
 
 export interface ServiceItem {
-  number: string;
+  slug: string;
   title: string;
   description: string;
   tags: string[];
@@ -96,7 +106,6 @@ export interface ServiceItem {
 }
 
 export interface ServicesContent {
-  eyebrow: string;
   title: string;
   description: string;
   approach: ApproachContent;
@@ -120,13 +129,12 @@ export interface BlogPost {
 }
 
 export interface BlogContent {
-  eyebrow: string;
   title: string;
+  description: string;
   posts: BlogPost[];
 }
 
 export interface ContactContent {
-  eyebrow: string;
   title: string[];
   description: string[];
   question: string;
@@ -134,7 +142,6 @@ export interface ContactContent {
   channelUrl: string;
   channelLabel: string;
   copyButtonLabel: string;
-  pendingLabel: string;
   note: string;
 }
 
