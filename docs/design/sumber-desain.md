@@ -51,7 +51,7 @@ apps/web/public/assets/roadmap/step-android-01.svg ... step-android-04.svg
 
 ## Identitas visual yang dijaga
 
-- Kontras biru-putih (`#0866f5`, `#102c58`, `#f2f7ff`) sebagai warna utama brand.
-- Sudut membulat besar (`24px`–`32px`) pada kartu dan blok hero.
-- Judul display `Archivo Black` miring pada landing page, `Poppins` untuk navigasi dan roadmap, `Inter` untuk teks isi, dan `Acme` untuk badge hero.
-- Ruang napas di kiri-kanan shell halaman (`--page-gutter`), framing awan hero yang proporsional di layar laptop, serta padding internal pada ikon SVG di section Tentang Kami.
+- Kontras biru-putih dengan dukungan mode terang dan gelap (`tokens.css`) serta aksen kuning hangat `#ffd23f` (`--sun`) sebagai warna sorotan komunitas.
+- Skala radius tiga tingkat (`24px` untuk blok utama, `16px` untuk kartu, `12px` untuk tombol, tab, dan kontrol).
+- Judul display `Archivo Black` tegak untuk H1 dan H2, serta `Inter` (`400` sampai `800`) secara konsisten untuk subjudul kartu, navigasi bacaan, dan isi teks di seluruh halaman (`Poppins` khusus wordmark logo).
+- Ruang napas di kiri-kanan shell halaman (`--page-gutter`), framing awan hero yang proporsional di layar laptop, alas terang `--image-mat` untuk ilustrasi bertepi putih pada mode gelap, serta padding internal pada ikon SVG di section Tentang Kami.

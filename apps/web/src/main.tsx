@@ -10,6 +10,7 @@ import "./styles/services.css";
 import "./styles/blog.css";
 import "./styles/contact.css";
 import "./styles/footer.css";
+import "./styles/reveal.css";
 import "./styles/roadmap.css";
 import "./styles/blog-detail.css";
 

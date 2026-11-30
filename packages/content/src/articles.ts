@@ -3,11 +3,11 @@ import type { BlogPost } from "./types";
 export const articles: BlogPost[] = [
   {
     slug: "mulai-dari-proyek-kecil",
-    eyebrow: "01 / PANDUAN MULAI",
+    eyebrow: "Panduan mulai",
     title: "Mulai dari satu proyek kecil yang selesai.",
     description:
       "Pilih satu fitur nyata yang bisa dicoba teman komunitas, bukan proyek besar yang berhenti di tengah jalan.",
-    linkLabel: "Baca panduan",
+    linkLabel: "Baca panduan mulai",
     readTime: "3 menit baca",
     featured: true,
     sections: [
@@ -15,54 +15,54 @@ export const articles: BlogPost[] = [
         heading: "Batasi cakupan versi pertama",
         body: [
           "Kebanyakan pemula berhenti bukan karena materinya terlalu sulit, melainkan karena target awalnya terlalu besar. Sebelum membuka editor, tentukan satu tugas kecil yang benar-benar bisa selesai dalam beberapa hari.",
-          "Contohnya: satu halaman profil, satu kalkulator biaya patungan, atau satu daftar tugas sederhana tanpa sistem akun yang rumit.",
+          "Contohnya: satu halaman profil, satu kalkulator biaya patungan, atau satu daftar catatan sederhana tanpa sistem akun yang rumit.",
         ],
       },
       {
         heading: "Uji bersama orang lain lebih cepat",
         body: [
-          "Begitu versi paling dasar bisa berjalan, tunjukkan ke anggota komunitas lain. Masukan soal tombol yang membingungkan atau teks yang terlalu panjang jauh lebih berharga di awal daripada menyempurnakan animasi sendirian.",
+          "Begitu versi paling dasar bisa berjalan, tunjukkan ke teman belajar. Masukan soal tombol yang membingungkan atau teks yang terlalu panjang jauh lebih berharga di awal daripada menyempurnakan animasi sendirian.",
         ],
       },
       {
         heading: "Catat apa yang dipelajari",
         body: [
-          "Setelah selesai, tulis ringkasan singkat di README atau deskripsi pull request: apa masalahnya, apa yang dicoba, dan bagian mana yang masih ingin diperbaiki berikutnya.",
+          "Setelah selesai, tulis catatan belajar singkat: apa masalahnya, apa yang dicoba, dan bagian mana yang masih ingin disempurnakan berikutnya.",
         ],
       },
     ],
   },
   {
-    slug: "alur-git-dan-pull-request",
-    eyebrow: "02 / KOLABORASI TIM",
-    title: "Kenapa perubahan selalu lewat branch baru.",
+    slug: "belajar-kolaborasi-tim",
+    eyebrow: "Kolaborasi tim",
+    title: "Cara membagi peran saat mengerjakan proyek bersama.",
     description:
-      "Alur fork, buat branch, jalankan cek lokal, lalu minta review sebelum di-merge ke branch utama.",
-    linkLabel: "Baca panduan",
+      "Langkah sederhana menyepakati target kecil, membagi tugas desain dan koding, serta rutin saling menguji hasil.",
+    linkLabel: "Baca panduan kolaborasi",
     readTime: "4 menit baca",
     sections: [
       {
-        heading: "Menjaga branch utama tetap siap deploy",
+        heading: "Mulai dari satu target kecil yang disepakati",
         body: [
-          "Branch main di repo komunitas dipakai sebagai sumber yang selalu bersih dan siap build ke Cloudflare Workers. Karena itu, perubahan baru dikerjakan di branch terpisah agar pekerjaan yang belum selesai tidak mengganggu orang lain.",
+          "Sebelum membagi tugas, pastikan seluruh anggota kelompok memahami tujuan utama karya yang dibuat serta fitur apa yang menjadi prioritas minggu ini.",
         ],
       },
       {
-        heading: "Langkah kerja yang disepakati tim",
+        heading: "Bagi peran sesuai minat tiap anggota",
         body: [
-          "Mulai dengan membuat branch baru dari main memakai awalan seperti feat/, fix/, atau docs/. Setelah selesai mengubah file, jalankan npm run check untuk memastikan typecheck dan build Vite lolos.",
-          "Buka pull request ke main dan sertakan tangkapan layar kalau mengubah tampilan. Setelah direview dan disetujui anggota lain, barulah perubahan digabung ke main.",
+          "Satu orang bisa merapikan alur dan rancangan tampilan, sementara anggota lain menyusun struktur kode, halaman web, atau layar aplikasi mobile secara paralel.",
+          "Setiap kali satu bagian selesai, uji bersama agar masalah alur dan keterbacaan bisa langsung diperbaiki bersama.",
         ],
       },
     ],
   },
   {
     slug: "memilih-jalur-roadmap",
-    eyebrow: "03 / JALUR BELAJAR",
+    eyebrow: "Jalur belajar",
     title: "Cara memilih roadmap yang pas untuk mulai.",
     description:
       "Ringkasan perbedaan fokus Web Development, UI/UX Design, dan Android Development supaya tidak bingung memilih.",
-    linkLabel: "Baca panduan",
+    linkLabel: "Baca panduan jalur",
     readTime: "3 menit baca",
     sections: [
       {
@@ -75,7 +75,7 @@ export const articles: BlogPost[] = [
       {
         heading: "Ikuti bertahap, tidak perlu sekaligus",
         body: [
-          "Semua jalur saling bertemu saat membangun proyek tim: desainer menyiapkan alur dan token warna, developer web atau Android membangun antarmukanya, lalu semuanya menguji bersama.",
+          "Semua jalur saling bertemu saat membangun karya tim: desainer menyiapkan alur dan tampilan, pengembang web atau Android membangun antarmukanya, lalu semuanya menguji bersama.",
         ],
       },
     ],

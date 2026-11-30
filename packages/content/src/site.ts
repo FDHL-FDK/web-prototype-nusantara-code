@@ -6,87 +6,135 @@ export const site: SiteContent = {
   title: "Nusantara Code: Connecting People Through Technology",
   description:
     "Nusantara Code: tempat orang bertemu ide, belajar hal baru, membangun proyek kecil, lalu membagikannya.",
-  tagline: "Learn. Build. Connect.",
+  tagline: "Belajar bersama lewat proyek nyata.",
   nav: [
     { id: "home", label: "Beranda" },
-    { id: "about", label: "Tentang Komunitas" },
+    { id: "about", label: "Tentang" },
     { id: "roadmap", label: "Roadmap" },
     { id: "contact", label: "Kontak" },
   ],
   hero: {
-    badge: "Universitas Nusantara PGRI Kediri",
+    badge: "",
     title: ["Connecting People Through", "Technology."],
     cta: {
-      label: "PILIH ROADMAP",
+      label: "Pilih Jalur Belajar",
       href: "#roadmap",
     },
   },
   discover: {
-    eyebrow: "BEYOND THE CODE",
-    title: "Learn. Build. Connect.",
-    description: "A space to turn your curiosity into something real.",
-    cards: [
+    title: "Cara anggota belajar di sini.",
+    description:
+      "Mulai dari karya kecil yang selesai, lanjutkan lewat latihan kolaborasi tim dan jadwal belajar bertahap.",
+    tracks: [
       {
-        id: "coding-lab",
-        eyebrow: "01 / CODING LAB",
-        title: "Learn by building.",
-        description: [
-          "From your first line to your next big idea.",
-          "Explore, experiment, and grow together.",
-        ],
-        linkLabel: "Open the coding lab",
-        href: "/roadmap/web-development",
-        preview: {
-          kind: "snippet",
-          lines: [
-            { index: "01", text: "Pick one useful task" },
-            { index: "02", text: "Build a small version" },
-            { index: "03", text: "Ask someone to try it" },
-            { index: "04", text: "Share what you learned" },
+        id: "proyek-awal",
+        tabLabel: "Proyek awal",
+        kicker: "Praktik pertama",
+        title: "Mulai dari satu karya kecil yang selesai.",
+        description:
+          "Daripada merencanakan aplikasi besar yang berhenti di tengah jalan, buat satu fitur sederhana yang bisa langsung dicoba teman belajar.",
+        linkLabel: "Baca panduan mulai",
+        href: "/blog/mulai-dari-proyek-kecil",
+        detail: {
+          kind: "checklist",
+          heading: "Kebiasaan saat membangun karya awal",
+          items: [
+            {
+              title: "Tentukan satu fokus utama",
+              detail:
+                "Cukup satu halaman profil, kalkulator biaya patungan, atau daftar catatan sederhana tanpa fitur berlebih.",
+            },
+            {
+              title: "Uji lebih cepat ke teman",
+              detail:
+                "Tunjukkan versi dasar ke teman komunitas untuk menemukan alur atau tombol yang membingungkan.",
+            },
+            {
+              title: "Catat pelajaran penting",
+              detail:
+                "Tulis ringkasan kendala, hal yang dicoba, serta bagian yang ingin disempurnakan di sesi berikutnya.",
+            },
           ],
         },
       },
       {
-        id: "project-showcase",
-        eyebrow: "02 / PROJECT SHOWCASE",
-        title: "Small starts. Big impact.",
-        description: [
-          "A place for fresh ideas and things we make.",
-          "Get inspired for your next project.",
-        ],
-        linkLabel: "Open the showcase",
-        href: "/roadmap/uiux",
-        preview: {
-          kind: "board",
-          title: "The next big thing",
-          status: "In progress",
-          milestones: [
-            { label: "IDEATE", value: "Find a problem", tone: "ideate" },
-            { label: "CREATE", value: "Make it happen", tone: "create" },
-            { label: "LAUNCH", value: "Share your work", tone: "launch" },
+        id: "kerja-tim",
+        tabLabel: "Kerja tim",
+        kicker: "Belajar bersama",
+        title: "Bagi peran jelas agar karya selesai bareng.",
+        description:
+          "Desainer merancang alur layar, pengembang menyusun tampilan dan logika, lalu semua ikut menguji sebelum dipresentasikan.",
+        linkLabel: "Baca panduan kolaborasi",
+        href: "/blog/belajar-kolaborasi-tim",
+        detail: {
+          kind: "team",
+          heading: "Pembagian peran di proyek komunitas",
+          roles: [
+            {
+              role: "UI/UX Design",
+              summary:
+                "Merancang alur layar, struktur konten, dan tampilan yang mudah dipakai.",
+            },
+            {
+              role: "Web Development",
+              summary:
+                "Membangun halaman, interaksi antarmuka, dan sambungan data web yang responsif.",
+            },
+            {
+              role: "Android Development",
+              summary:
+                "Mengembangkan aplikasi mobile agar layanan bisa dijalankan nyaman dari ponsel.",
+            },
           ],
+          highlightTitle: "Sesi berbagi & demo rutin",
+          highlightNote:
+            "Setiap target belajar berakhir dengan uji coba singkat bersama agar anggota saling memberi umpan balik.",
         },
       },
       {
-        id: "community",
-        eyebrow: "03 / COMMUNITY",
-        title: "Find your people.",
-        description: [
-          "Connect with curious minds.",
-          "Learn, share, and build as a community.",
-        ],
-        linkLabel: "Read the community note",
-        href: "/roadmap/android-development",
-        preview: {
-          kind: "statement",
-          label: "GOOD IDEAS GET BETTER",
-          title: ["Better,", "together."],
+        id: "latihan-mingguan",
+        tabLabel: "Jadwal 4 minggu",
+        kicker: "Ritme belajar",
+        title: "Latihan bertahap sebelum masuk ke proyek tim.",
+        description:
+          "Jadwal latihan mingguan membantu anggota baru mempelajari materi tiap jalur selangkah demi selangkah tanpa kewalahan.",
+        linkLabel: "Baca cara memilih roadmap",
+        href: "/blog/memilih-jalur-roadmap",
+        detail: {
+          kind: "schedule",
+          heading: "Ringkasan rencana belajar empat minggu",
+          weeks: [
+            {
+              week: "Minggu 1",
+              title: "Kenali dasar jalur pilihanmu",
+              detail:
+                "Pelajari konsep fondasi desain antarmuka, struktur web, atau pemrograman aplikasi mobile sesuai roadmap.",
+            },
+            {
+              week: "Minggu 2",
+              title: "Latihan membuat studi kasus kecil",
+              detail:
+                "Susun satu komponen atau halaman mandiri untuk mempraktikkan materi minggu pertama.",
+            },
+            {
+              week: "Minggu 3",
+              title: "Rapikan tampilan lintas perangkat",
+              detail:
+                "Uji hasil karya di layar laptop, tablet, dan ponsel supaya nyaman dibaca dan digunakan.",
+            },
+            {
+              week: "Minggu 4",
+              title: "Tunjukkan karya dan diskusi bareng",
+              detail:
+                "Presentasikan hasil latihan ke teman komunitas untuk mendapat masukan perbaikan.",
+            },
+          ],
         },
       },
     ],
   },
   about: {
-    chip: "TENTANG KAMI",
+    chip: "Tentang kami",
     title: ["Ruang belajar", "teknologi untuk Indonesia."],
     description:
       "Nusantara Code adalah tempat orang bertemu ide: belajar hal baru, membangun proyek kecil, lalu membagikannya. Kami percaya kemajuan digital tumbuh paling cepat saat dikerjakan bersama.",
@@ -99,7 +147,7 @@ export const site: SiteContent = {
       {
         icon: "kolaborasi",
         title: "Berkolaborasi",
-        description: "Temukan partner, bagikan repo, kerjakan bareng.",
+        description: "Temukan partner belajar, bagi peran, dan kerjakan bareng.",
       },
       {
         icon: "berkembang",
@@ -113,75 +161,68 @@ export const site: SiteContent = {
     },
   },
   services: {
-    eyebrow: "WHAT WE DO",
-    title: "Select Your Roadmap",
+    title: "Pilih Roadmap Belajarmu",
     description:
-      "Explore your interests, follow your path, and turn learning into progress.",
+      "Temukan minatmu, ikuti tahap belajarnya, dan wujudkan jadi proyek nyata.",
     approach: {
-      eyebrow: "A COLLABORATIVE APPROACH",
-      title: ["Good ideas.", "Built right."],
+      eyebrow: "Cara kerja tim",
+      title: ["Ide sederhana.", "Dibangun rapi."],
       description:
-        "We start with the why, explore the possibilities, and build with purpose.",
-      steps: [
-        "Discover the possibilities",
-        "Design the experience",
-        "Bring it to life",
-      ],
+        "Setiap jalur dirancang agar anggota tidak berhenti di teori: mulai dari masalah nyata, susun alurnya, lalu bangun dan uji bersama teman komunitas.",
       cta: {
-        label: "Let’s talk about your idea",
+        label: "Diskusikan idemu di sini",
         href: "#contact",
       },
     },
     items: [
       {
-        number: "01",
-        title: "Web development",
+        slug: "web-development",
+        title: "Web Development",
         description:
-          "Fast, responsive websites that turn your ideas into a useful digital experience.",
-        tags: ["Landing pages", "Web applications"],
+          "Website cepat dan responsif untuk mengubah idemu menjadi halaman yang benar-benar terpakai.",
+        tags: ["Halaman profil", "Aplikasi web"],
         href: "/roadmap/web-development",
       },
       {
-        number: "02",
-        title: "UI/UX design",
+        slug: "uiux",
+        title: "UI/UX Design",
         description:
-          "Clear flows and thoughtful interfaces, shaped around the people who use them.",
-        tags: ["User flows", "Interface design"],
+          "Alur penggunaan yang jelas dan antarmuka yang nyaman, dirancang mengikuti kebutuhan penggunanya.",
+        tags: ["Alur pengguna", "Desain antarmuka"],
         href: "/roadmap/uiux",
       },
       {
-        number: "03",
-        title: "Android development",
+        slug: "android-development",
+        title: "Android Development",
         description:
-          "Purposeful mobile experiences that keep people connected wherever they go.",
-        tags: ["Mobile apps", "Prototyping"],
+          "Aplikasi mobile yang membantu pengguna tetap terhubung dan menyelesaikan tugas dari mana saja.",
+        tags: ["Aplikasi mobile", "Prototipe"],
         href: "/roadmap/android-development",
       },
     ],
   },
   blog: {
-    eyebrow: "CATATAN KOMUNITAS / BLOG",
     title: "Catatan yang layak dibagikan.",
+    description:
+      "Catatan singkat dan panduan belajar komunitas. Materi serta bacaan baru siap ditambahkan kapan saja.",
     posts: articles,
   },
   contact: {
-    eyebrow: "TERHUBUNG / KONTAK",
     title: ["Punya ide atau pertanyaan", "untuk komunitas?"],
     description: [
       "Pilih topik yang paling dekat dengan minatmu,",
-      "lalu siapkan pesan singkat untuk diskusi bareng.",
+      "lalu siapkan draf pesan singkat untuk diskusi bareng.",
     ],
     question: "Topik apa yang ingin kamu bahas?",
-    topics: ["Website", "UI/UX Design", "Aplikasi Android", "Kontribusi Repo"],
+    topics: ["Website", "UI/UX Design", "Aplikasi Android", "Materi & Kelas"],
     channelUrl: "",
     channelLabel: "Buka kanal komunitas",
-    copyButtonLabel: "Salin ringkasan topik",
-    pendingLabel: "Tautan kanal langsung komunitas segera ditambahkan.",
-    note: "Klik salah satu topik di atas, lalu salin draf pesan untuk dikirim saat menghubungi pengurus komunitas.",
+    copyButtonLabel: "Salin draf pesan topik",
+    note: "Klik topik di atas untuk melihat pratinjau pesan, lalu salin drafnya untuk dikirim saat menghubungi pengurus komunitas.",
   },
   footer: {
     brand: "NUSANTARA CODE",
-    tagline: "Learn. Build. Connect.",
+    tagline: "Belajar bersama lewat proyek nyata.",
     homeAction: "Kembali ke atas",
     roadmapAction: "Kembali ke beranda",
   },
