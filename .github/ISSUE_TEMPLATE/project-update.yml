@@ -1,0 +1,92 @@
+name: Daftarkan atau perbarui proyek
+description: Tambahkan proyek baru ke daftar komunitas atau perbarui status proyek yang sudah ada.
+title: "[Proyek] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gunakan formulir ini untuk mendaftarkan proyek baru atau mengabarkan
+        perubahan status, tim, dan tautan demo. Isi hanya tautan `https://`
+        yang benar-benar bisa dibuka publik.
+
+  - type: input
+    id: slug
+    attributes:
+      label: Slug proyek
+      description: Huruf kecil, angka, dan tanda hubung saja. Contoh `website-nusantara-code`. Biarkan kosong untuk proyek baru bila belum yakin.
+      placeholder: website-nusantara-code
+
+  - type: input
+    id: judul
+    attributes:
+      label: Nama proyek
+    validations:
+      required: true
+
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status pengerjaan
+      options:
+        - Berjalan
+        - Uji coba
+        - Selesai
+    validations:
+      required: true
+
+  - type: textarea
+    id: ringkasan
+    attributes:
+      label: Ringkasan
+      description: Satu atau dua kalimat tentang apa yang dibuat.
+    validations:
+      required: true
+
+  - type: textarea
+    id: deskripsi
+    attributes:
+      label: Deskripsi lengkap
+      description: Ceritakan masalah, solusi, dan bagian yang sudah selesai.
+    validations:
+      required: true
+
+  - type: input
+    id: stack
+    attributes:
+      label: Teknologi yang dipakai
+      description: Pisahkan dengan koma.
+      placeholder: React, TypeScript, Vite, Cloudflare Workers
+    validations:
+      required: true
+
+  - type: textarea
+    id: kontributor
+    attributes:
+      label: Kontributor dan perannya
+      description: Satu baris per orang, format `Nama | Peran | username-github-opsional`.
+      placeholder: |
+        Tim Nusantara Code | Web Development & Desain |
+        Nama Anggota | UI/UX |
+    validations:
+      required: true
+
+  - type: input
+    id: repo
+    attributes:
+      label: URL repository
+      placeholder: https://github.com/organisasi/nama-repo
+    validations:
+      required: true
+
+  - type: input
+    id: demo
+    attributes:
+      label: URL demo (opsional)
+      description: Kosongkan bila proyek belum punya demo online. Jangan memakai tautan sementara atau `#`.
+      placeholder: https://contoh.nusantaracode.ia.id
+
+  - type: textarea
+    id: perubahan
+    attributes:
+      label: Perubahan pada pembaruan ini (opsional)
+      description: Untuk proyek yang sudah terdaftar, jelaskan apa yang berubah.

@@ -1,0 +1,72 @@
+name: Ajukan ide proyek
+description: Usulkan ide atau masalah nyata yang layak dikerjakan bersama komunitas.
+title: "[Ide] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah mengusulkan ide. Isi bagian yang kamu ketahui saja;
+        pengurus akan membantu merapikan sebelum ide tampil di papan ide.
+        Jangan menyertakan data pribadi atau tautan yang bukan `https://`.
+
+  - type: input
+    id: judul
+    attributes:
+      label: Judul ide
+      description: Satu kalimat singkat, maksimal 80 karakter.
+      placeholder: Playground latihan web di browser
+    validations:
+      required: true
+
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah yang ingin diselesaikan
+      description: Siapa yang terdampak dan mengapa masalah ini penting?
+      placeholder: Pemula berhenti di langkah instalasi sebelum sempat mencoba HTML dan CSS.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solusi
+    attributes:
+      label: Gambaran solusi versi pertama
+      description: Cukup satu fitur utama yang bisa selesai dalam beberapa hari.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: peran
+    attributes:
+      label: Peran yang kamu butuhkan
+      multiple: true
+      options:
+        - UI/UX Design
+        - Frontend
+        - Backend
+        - Android
+        - Technical Writer
+        - QA / Pengujian
+    validations:
+      required: true
+
+  - type: input
+    id: stack
+    attributes:
+      label: Usulan teknologi (opsional)
+      description: Pisahkan dengan koma bila lebih dari satu.
+      placeholder: React, TypeScript, Cloudflare Workers
+
+  - type: input
+    id: github
+    attributes:
+      label: Username GitHub pengusul (opsional)
+      placeholder: nama-pengguna
+
+  - type: checkboxes
+    id: konfirmasi
+    attributes:
+      label: Konfirmasi
+      options:
+        - label: Saya sudah memeriksa bahwa ide ini belum pernah diajukan.
+          required: true

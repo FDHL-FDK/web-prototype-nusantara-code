@@ -1,13 +1,15 @@
 import { site } from "@ncode/content";
 import { cx } from "@ncode/ui";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useTheme } from "../../hooks/useTheme";
 
-const sectionIds = site.nav.map((item) => item.id);
+const sectionIds = site.nav
+  .filter((item) => !item.href)
+  .map((item) => item.id);
 
 interface SiteHeaderProps {
-  variant?: "home" | "roadmap" | "blog";
+  variant?: "home" | "roadmap" | "blog" | "projects";
 }
 
 function ThemeIcon({ isDark }: { isDark: boolean }) {
@@ -49,6 +51,10 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
   const toggleLabel = isDark ? "Beralih ke mode terang" : "Beralih ke mode gelap";
+  const location = useLocation();
+  const isProjectsPage =
+    location.pathname === "/proyek" ||
+    location.pathname.startsWith("/proyek/");
 
   return (
     <header className="site-header">
@@ -59,20 +65,25 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
       <div className="site-header__actions">
         <nav className="site-nav" aria-label="Navigasi utama">
           {site.nav.map((item) => {
-            const isActive = !isSubpage && activeSection === item.id;
-            const current =
-              variant === "roadmap"
-                ? item.id === "roadmap"
-                  ? "page"
-                  : undefined
-                : isActive
-                  ? "location"
-                  : undefined;
+            const isRouteItem = Boolean(item.href);
+            const isActive = isRouteItem
+              ? isProjectsPage
+              : !isSubpage && activeSection === item.id;
+
+            let current: "page" | "location" | undefined;
+
+            if (isRouteItem) {
+              current = isActive ? "page" : undefined;
+            } else if (variant === "roadmap") {
+              current = item.id === "roadmap" ? "page" : undefined;
+            } else {
+              current = isActive ? "location" : undefined;
+            }
 
             return (
               <Link
                 key={item.id}
-                to={isSubpage ? `/#${item.id}` : `#${item.id}`}
+                to={item.href ?? (isSubpage ? `/#${item.id}` : `#${item.id}`)}
                 className={cx(isActive && "is-active")}
                 aria-current={current}
               >

@@ -8,6 +8,9 @@
 │  ├─ workflows/
 │  │  ├─ ci.yml               cek typecheck & build pada PR
 │  │  └─ deploy.yml           deploy otomatis ke Cloudflare Workers saat merge ke main
+│  ├─ ISSUE_TEMPLATE/
+│  │  ├─ idea-proposal.yml    formulir pengajuan ide komunitas
+│  │  └─ project-update.yml   formulir pendaftaran/pembaruan proyek
 │  └─ PULL_REQUEST_TEMPLATE.md
 ├─ apps/
 │  └─ web/
@@ -30,8 +33,8 @@
 │     │  │  ├─ layout/        SiteHeader.tsx dan SiteFooter.tsx
 │     │  │  └─ ScrollManager.tsx
 │     │  ├─ hooks/            useActiveSection.ts, useCarousel.ts, usePageMeta.ts
-│     │  ├─ lib/              asset.ts
-│     │  ├─ pages/            HomePage.tsx, RoadmapPage.tsx, BlogPage.tsx, NotFoundPage.tsx
+│     │  ├─ lib/              asset.ts, display.ts
+│     │  ├─ pages/            HomePage.tsx, RoadmapPage.tsx, BlogPage.tsx, ProjectsPage.tsx, ProjectDetailPage.tsx, NotFoundPage.tsx
 │     │  ├─ styles/
 │     │  │  ├─ tokens.css
 │     │  │  ├─ header.css
@@ -41,6 +44,7 @@
 │     │  │  ├─ services.css
 │     │  │  ├─ blog.css
 │     │  │  ├─ blog-detail.css
+│     │  │  ├─ projects.css
 │     │  │  ├─ contact.css
 │     │  │  ├─ footer.css
 │     │  │  └─ roadmap.css
@@ -52,7 +56,7 @@
 │     └─ vite.config.ts
 ├─ packages/
 │  ├─ content/
-│  │  └─ src/                 index.ts, site.ts, roadmaps.ts, articles.ts, types.ts
+│  │  └─ src/                 index.ts, site.ts, roadmaps.ts, articles.ts, ideas.ts, projects.ts, types.ts
 │  └─ ui/
 │     └─ src/                 ArrowIcon.tsx, Eyebrow.tsx, IconSlot.tsx, LineBreaks.tsx, SectionTitle.tsx, cx.ts
 ├─ docs/                      dokumentasi tim
@@ -72,6 +76,8 @@
 | Ubah teks hero, tentang, roadmap intro, footer | `packages/content/src/site.ts` |
 | Isi/ganti tautan kontak komunitas (Discord/WA/form) | `packages/content/src/site.ts` pada field `site.contact.channelUrl` |
 | Tambah atau edit catatan/artikel blog | `packages/content/src/articles.ts` |
+| Tambah atau edit proyek komunitas | `packages/content/src/projects.ts` |
+| Tambah atau edit ide di papan ide | `packages/content/src/ideas.ts` |
 | Tambah tahap atau jalur roadmap baru | `packages/content/src/roadmaps.ts` |
 | Tambah komponen khusus landing page | `apps/web/src/components/home/` |
 | Tambah komponen UI bersama bebas data | `packages/ui/src/` lalu ekspor di `index.ts` |
