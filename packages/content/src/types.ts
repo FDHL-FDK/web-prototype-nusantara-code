@@ -199,19 +199,20 @@ export interface ProjectItem {
   updatedAt: string;
 }
 
-export type PlaygroundFileKey = "html" | "css" | "js";
+export type PlaygroundTemplateKind = "static" | "typescript" | "react";
 
-export interface PlaygroundFiles {
-  html: string;
-  css: string;
-  js: string;
+export interface PlaygroundFile {
+  path: string;
+  content: string;
 }
 
 export interface PlaygroundTemplate {
   slug: string;
   title: string;
   description: string;
-  files: PlaygroundFiles;
+  kind: PlaygroundTemplateKind;
+  entry: string;
+  files: PlaygroundFile[];
 }
 
 export interface SiteContent {

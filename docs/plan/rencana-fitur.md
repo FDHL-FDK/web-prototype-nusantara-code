@@ -9,9 +9,9 @@ Per Desember 2026, **Fase 1 sudah berjalan** di aplikasi:
 - Rute `/proyek`, `/proyek/:slug`, dan `/playground` sudah aktif.
 - Papan ide memakai stage `usulan`, `cari-tim`, `dibangun`, dan `naik-proyek`. Ide berstage `dibangun` bisa menampilkan `progress` dan `previewUrl`.
 - Halaman proyek menampilkan `progress`, `missingFeatures`, ikon stack, kontributor, serta tautan repo/demo yang tervalidasi. Proyek juga bisa menautkan `playgroundUrl`.
-- Playground versi awal sudah bisa dipakai: tiga file (HTML/CSS/JS), dua template, auto-run, preview sandbox, draf `localStorage`, dan panel console.
+- Playground sudah berkembang ke versi mini IDE di browser: Monaco Editor (dimuat lewat `React.lazy`), workspace multi-file (explorer, cari lintas file, dialog in-app), dukungan HTML/CSS/JS, TypeScript, dan React via `esbuild-wasm`, 6 starter template, terminal dependency (`npm install` ke `package.json` di `localStorage` + `esm.sh`), ekspor/impor JSON, live preview sandbox, console, dan problems.
 
-**Belum diimplementasikan:** Fase 2 CMS (D1 + R2 + `/admin`), penyimpanan snippet ke server, tautan berbagi `/playground/:id`, autocomplete/TypeScript, dan integrasi editor Monaco/CodeMirror. Rencana di bawah tetap menjadi arah pengembangan berikutnya, dengan catatan perbedaan di bagian terkait.
+**Belum diimplementasikan:** Fase 2 CMS (D1 + R2 + `/admin`), penyimpanan snippet ke server, dan tautan berbagi `/playground/:id`. Rencana di bawah tetap menjadi arah pengembangan berikutnya, dengan catatan perbedaan di bagian terkait.
 
 ## Latar belakang & tujuan
 
@@ -205,9 +205,9 @@ Karena anggota Nusantara Code sudah memakai GitHub untuk kolaborasi repo, autent
 
 ---
 
-## Playground / Mini IDE (versi awal sudah berjalan)
+## Playground / Mini IDE (sudah berjalan di browser)
 
-Playground versi awal sudah aktif di `/playground` sebagai **editor tiga file** (HTML, CSS, JavaScript) dengan preview sandbox dan panel console. Rute `/playground/:id`, sidebar file explorer, syntax highlighting, dan editor ala VS Code masih berupa rencana berikutnya.
+Playground aktif di `/playground` sebagai **mini IDE multi-file** memakai **Monaco Editor** dan **`esbuild-wasm`** dengan preview sandbox, terminal dependency (`localStorage`), panel console, dan panel problems. Rute berbagi `/playground/:id` dan penyimpanan server masih berupa rencana tahap berikutnya.
 
 ### Kenapa fitur ini relevan untuk Nusantara Code
 
@@ -216,44 +216,31 @@ Playground versi awal sudah aktif di `/playground` sebagai **editor tiga file** 
 
 ### Tata letak yang sudah berjalan
 
-#### Desktop
+#### Desktop & Tablet
 
-- Dua area utama: **editor** di kiri dan **output** (preview + console) di kanan.
-- Di atas editor ada chip pilihan template, tab file **HTML/CSS/JavaScript**, checkbox **Otomatis**, tombol **Jalankan**, dan **Reset**.
-- Di atas preview ada badge `sandbox`; panel console punya tombol **Bersihkan**.
-- Tidak ada sidebar file explorer, syntax highlighting, atau resizer panel pada versi awal ini.
+- Workspace full-height dengan top bar, activity bar, sidebar (Explorer multi-file & Search lintas file), tab editor Monaco + breadcrumbs, panel preview yang bisa di-resize (dengan mode device desktop/tablet/ponsel), panel bawah (Console, Problems, Terminal), serta status bar.
+- Mendukung pintasan keyboard (`Ctrl/Cmd+S`, `Ctrl/Cmd+Enter`, `Ctrl/Cmd+B`, `Ctrl/Cmd+J`, `Ctrl/Cmd+Shift+F`, `Ctrl/Cmd+\``, `F11`), ekspor/impor JSON, dialog in-app, dan tema terang/gelap.
 
 #### Mobile
 
-- Editor dan output ditumpuk vertikal agar tidak memaksa kolom sempit di layar `390px`.
-- Tab file, tombol jalankan/reset, dan console tetap dapat dioperasikan dengan target sentuh yang lega tanpa overflow horizontal.
+- Sidebar tampil sebagai drawer overlay lengkap dengan switcher **Explorer / Cari** dan tombol aksi file ramah sentuh.
+- Editor, Preview, dan Panel bawah (Console/Problems/Terminal) berganti via tab atas (`File`, `Kode`, `Preview`, `Panel`), minimap dimatikan, word wrap aktif, dan status bar disederhanakan.
 
-### Rencana peningkatan antarmuka
+### Komponen engine editor & runner kode
 
-- Sidebar file explorer dengan aksi buat/ganti nama/hapus file.
-- Editor kaya fitur (syntax highlighting, auto-indent, autocomplete) memakai CodeMirror 6 atau Monaco yang dimuat dengan `React.lazy`.
-- Panel preview/console yang bisa di-resize dan tab panel penuh di mobile.
-- Pintasan `Ctrl/Cmd + S` untuk menyimpan draf dan menjalankan ulang.
-
-### Pilihan engine editor & runner kode
-
-Versi awal saat ini sengaja memakai `<textarea>` biasa agar bundle tetap ringan dan mudah dipelajari. Tabel berikut menyimpan opsi bila editor ditingkatkan nanti.
-
-| Komponen | Opsi Utama | Opsi Alternatif & Pertimbangan |
+| Komponen | Pilihan Aktif | Catatan |
 | --- | --- | --- |
-| **Code Editor** | **Monaco Editor** (`@monaco-editor/react` / `monaco-editor`, mesin inti VS Code) | **CodeMirror 6:** ukuran bundle jauh lebih kecil dan lebih ringan di HP; pilih Monaco jika prioritasnya nuansa VS Code penuh dan IntelliSense TS/CSS/HTML bawaan. Keduanya wajib dimuat dengan `React.lazy` agar halaman utama (`/`) tetap ringan. |
-| **Runner Web Dasar (Tahap 1)** | `<iframe sandbox="allow-scripts allow-forms">` + `srcdoc` / Blob URL | Berjalan 100% di browser tanpa server eksternal; `allow-forms` menjaga contoh form tetap bisa submit, sementara tanpa `allow-same-origin` kode tetap terisolasi. Mengemas `index.html`, `<style>`, dan `<script>` dari file virtual menjadi satu dokumen sandbox. |
-| **Runner TypeScript / React (Tahap 2 opsional)** | **`esbuild-wasm`** di Web Worker (atau Sandpack) | Memungkinkan kompilasi `.tsx` / JSX langsung di browser tanpa Node server; hindari mengandalkan fitur yang wajib header COOP/COEP ketat kecuali worker disiapkan khusus untuk itu. |
+| **Code Editor** | **Monaco Editor** (`@monaco-editor/react` + `monaco-editor`) | Dimuat dengan `React.lazy` agar halaman utama (`/`) tetap ringan; mendukung IntelliSense HTML/CSS/JS/TS/JSX/TSX dan tema kustom. |
+| **Runner Web & TS/React** | **`esbuild-wasm`** + `<iframe sandbox="allow-scripts allow-forms">` | Membundel modul JS/TS/JSX/TSX serta CSS di browser; dependency di `package.json` di-resolve ke `esm.sh` + `importmap`. |
 | **Cakupan Roadmap Android** | Tidak dijalankan di browser | Eksekusi native Kotlin/Android Studio tetap diarahkan ke panduan lokal/repo tanpa klaim palsu "compile APK di browser". |
 
 ### Pentahapan implementasi Playground
 
-1. **Tahap 1 (Client-Side Sandbox, tanpa backend) — sudah berjalan:**
-   - [x] Rute `/playground` terdaftar di `apps/web/src/App.tsx` dengan `PlaygroundPage.tsx` dan `playground.css`.
-   - [x] Dua starter template di `packages/content/src/playgrounds.ts`: **Halaman profil** dan **Daftar tugas**.
-   - [x] Draf tersimpan otomatis ke `localStorage` per template (`ncode-playground:<slug>`) setelah 500 ms, plus tombol **Reset** ke starter.
-   - [x] Auto-run dengan jeda 400 ms dan tombol **Jalankan** untuk render ulang manual.
-   - [ ] Tombol **Unduh File** belum dibuat dan masuk rencana peningkatan.
+1. **Tahap 1 (Client-Side Mini IDE, tanpa backend) — sudah berjalan:**
+   - [x] Rute `/playground` dimuat lazy di `apps/web/src/App.tsx` dengan `PlaygroundPage.tsx`, `components/playground/`, `playground/`, dan CSS modular di `styles/playground/`.
+   - [x] Enam starter template di `packages/content/src/playgrounds/` (`halaman-profil`, `daftar-tugas`, `landing-page`, `typescript-dasar`, `react-typescript`, `proyek-kosong`).
+   - [x] Draf tersimpan otomatis ke `localStorage` (`ncode-playground:v2:project:<id>`) setelah 500 ms, plus ekspor/impor JSON, dialog in-app, terminal dependency (`npm install`/`uninstall`/`ls`), dan reset ke starter.
+   - [x] Auto-run dengan jeda 650 ms (plus pembatalan build lama) dan tombol **Jalankan** untuk build ulang manual.
 2. **Tahap 2 (Simpan & Bagikan Snippet lewat Workers D1) — belum:**
    - Tambahkan tabel `playgrounds` di Cloudflare D1 (`id`, `title`, `roadmap_step_slug`, `files_json`, `author_github`, `created_at`, `updated_at`).
    - Endpoint `GET /api/playgrounds/:id` (publik) dan `POST /api/playgrounds` (anggota login GitHub) agar kode bisa dibagikan lewat tautan `/playground/:id`.
@@ -329,8 +316,7 @@ Tambahkan security headers melalui Cloudflare Workers response headers (atau fil
 | Frontend & Routing | React 19, TypeScript, React Router 7 | Halaman `/proyek`, `/proyek/:slug`, dan `/playground` sudah aktif; `/admin` masih rencana Fase 2 |
 | Styling | CSS modular + design token (`tokens.css`) | Konsisten dengan tema biru-putih-navy-kuning situs |
 | Sumber Data Fase 1 | `@ncode/content` (file TS + validasi PR) | Skema `IdeaItem`, `ProjectItem`, starter template Playground, dan seed awal CMS |
-| Playground saat ini | `<textarea>` + `iframe sandbox="allow-scripts allow-forms"` | Editor tiga file sederhana, live preview aman, dan panel console |
-| Editor Playground (rencana) | Monaco Editor atau CodeMirror 6 (+ `esbuild-wasm` opsional) | Peningkatan ke pengalaman multi-file ala VS Code dan dukungan TypeScript/React |
+| Playground saat ini | Monaco Editor + `esbuild-wasm` + `iframe sandbox` | Mini IDE multi-file di browser, TS/React, terminal dependency (`localStorage`), dan console/problems |
 | Hosting | Cloudflare Workers (Static Assets) | SPA routing, security headers, dan routing `/api/*` via `wrangler.jsonc` |
 | Backend CMS & Snippet (Fase 2) | Cloudflare Workers API (`apps/api` [baru]) | REST API publik, auth GitHub OAuth + HMAC cookie, validasi input, dan `/api/admin/*` |
 | Database & Media (Fase 2) | Cloudflare D1 (SQLite) + Cloudflare R2 (+ KV opsional) | Penyimpanan data dengan prepared statements, media raster tervalidasi, dan cache publik |
@@ -346,8 +332,8 @@ Tambahkan security headers melalui Cloudflare Workers response headers (atau fil
 - [x] Tautan `repoUrl`, `demoUrl`, dan `discussionUrl` tervalidasi hanya protokol `https://` tanpa skema `javascript:` atau `data:`.
 - [x] Filter `/proyek`, progress bar, ikon stack, dan panel Playground di `390px` dapat dioperasikan via keyboard dengan target sentuh yang lega.
 - [x] `iframe` preview Playground terisolasi memakai `sandbox="allow-scripts allow-forms"` tanpa `allow-same-origin`, serta pesan `postMessage` diverifikasi sumbernya dan dirender sebagai teks biasa.
+- [x] Bundle Playground dimuat via `React.lazy` supaya tidak menambah berat muat awal landing page.
 - [x] `npm run check` (`tsc --noEmit` + `vite build`) lolos sebelum PR digabung ke `main`.
-- [ ] Bundle Playground dimuat via `React.lazy` supaya tidak menambah berat muat awal landing page. Masih menjadi pekerjaan berikutnya.
 
 ### Fase 2 (belum)
 

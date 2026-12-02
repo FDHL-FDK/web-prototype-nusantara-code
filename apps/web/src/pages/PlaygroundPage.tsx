@@ -1,426 +1,573 @@
 import { playgrounds } from "@ncode/content";
-import type { PlaygroundFileKey, PlaygroundFiles } from "@ncode/content";
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { SiteFooter } from "../components/layout/SiteFooter";
-import { SiteHeader } from "../components/layout/SiteHeader";
+import type { OnMount } from "@monaco-editor/react";
+import { cx } from "@ncode/ui";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { editor as MonacoEditor } from "monaco-editor";
+import { ActivityBar } from "../components/playground/ActivityBar";
+import { BottomPanel } from "../components/playground/BottomPanel";
+import { Dialog } from "../components/playground/Dialog";
+import { EditorPane } from "../components/playground/EditorPane";
+import { FileExplorer } from "../components/playground/FileExplorer";
+import { Icon } from "../components/playground/Icon";
+import { MobileTabs } from "../components/playground/MobileTabs";
+import { PlaygroundTopbar } from "../components/playground/PlaygroundTopbar";
+import { PreviewPane } from "../components/playground/PreviewPane";
+import { SearchPanel } from "../components/playground/SearchPanel";
+import { StatusBar } from "../components/playground/StatusBar";
+import { Toast } from "../components/playground/Toast";
+import type { ToastMessage } from "../components/playground/Toast";
+import { useDialog } from "../hooks/useDialog";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { NotFoundPage } from "./NotFoundPage";
+import { usePlaygroundShortcuts } from "../hooks/usePlaygroundShortcuts";
+import { usePlaygroundUi } from "../hooks/usePlaygroundUi";
+import { usePreviewRunner } from "../hooks/usePreviewRunner";
+import { useProjectActions } from "../hooks/useProjectActions";
+import { useTerminal } from "../hooks/useTerminal";
+import { useTheme } from "../hooks/useTheme";
+import { createInitialProject, describeLanguage } from "../playground/helpers";
+import { monaco } from "../playground/monaco";
+import "../styles/playground.css";
+import { rememberLastProject, saveProject } from "../playground/storage";
+import type { ProjectDraft } from "../playground/types";
+import { isMobileViewport } from "../playground/viewport";
 
-const DRAFT_PREFIX = "ncode-playground:";
-
-const EMPTY_FILES: PlaygroundFiles = { html: "", css: "", js: "" };
-
-const FILE_TABS: { key: PlaygroundFileKey; label: string }[] = [
-  { key: "html", label: "HTML" },
-  { key: "css", label: "CSS" },
-  { key: "js", label: "JavaScript" },
-];
-
-const BRIDGE_SCRIPT = `
-(function () {
-  function format(value) {
-    if (typeof value === "string") return value;
-    try { return JSON.stringify(value); } catch (error) { return String(value); }
-  }
-  function send(level, args) {
-    try {
-      parent.postMessage({
-        __ncodePlayground: true,
-        level: level,
-        message: Array.prototype.map.call(args, format).join(" ")
-      }, "*");
-    } catch (error) {}
-  }
-  ["log", "warn", "error"].forEach(function (level) {
-    var original = console[level];
-    console[level] = function () {
-      send(level, arguments);
-      if (typeof original === "function") original.apply(console, arguments);
-    };
-  });
-  window.addEventListener("error", function (event) {
-    send("error", [(event.message || "Error") + (event.lineno ? " (baris " + event.lineno + ")" : "")]);
-  });
-  window.addEventListener("unhandledrejection", function (event) {
-    send("error", ["Promise ditolak: " + format(event.reason)]);
-  });
-})();
-`;
-
-interface ConsoleEntry {
-  id: number;
-  level: "log" | "warn" | "error";
-  message: string;
-}
-
-function isLogLevel(value: unknown): value is ConsoleEntry["level"] {
-  return value === "log" || value === "warn" || value === "error";
-}
-
-function buildDocument(files: PlaygroundFiles) {
-  return `<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<style>${files.css}</style>
-</head>
-<body>
-${files.html}
-<script>${BRIDGE_SCRIPT}</script>
-<script>${files.js}</script>
-</body>
-</html>`;
-}
-
-function loadDraft(slug: string, starter: PlaygroundFiles): PlaygroundFiles {
-  try {
-    const raw = window.localStorage.getItem(`${DRAFT_PREFIX}${slug}`);
-
-    if (!raw) {
-      return { ...starter };
-    }
-
-    const parsed = JSON.parse(raw) as Partial<PlaygroundFiles>;
-
-    if (
-      typeof parsed.html === "string" &&
-      typeof parsed.css === "string" &&
-      typeof parsed.js === "string"
-    ) {
-      return { html: parsed.html, css: parsed.css, js: parsed.js };
-    }
-  } catch {
-    // Draft yang rusak atau storage diblokir: kembali ke starter.
-  }
-
-  return { ...starter };
+interface PendingJump {
+  path: string;
+  line: number;
+  column: number;
 }
 
 export function PlaygroundPage() {
-  const defaultTemplate = playgrounds[0];
-
   usePageMeta(
     "Playground | Nusantara Code",
-    "Coba HTML, CSS, dan JavaScript langsung di browser dengan preview aman dan panel console. Versi awal tanpa autocomplete atau simpan server."
+    "Mini IDE di browser: Monaco Editor, proyek multi-file, TypeScript, React, terminal dependency, preview sandbox, console, dan pencarian lintas file."
   );
 
-  const [templateSlug, setTemplateSlug] = useState(defaultTemplate?.slug ?? "");
-  const [files, setFiles] = useState<PlaygroundFiles>(() =>
-    defaultTemplate ? loadDraft(defaultTemplate.slug, defaultTemplate.files) : EMPTY_FILES
+  const { theme, toggleTheme } = useTheme();
+  const [project, setProject] = useState<ProjectDraft>(createInitialProject);
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
+  const [savedAt, setSavedAt] = useState(() => new Date());
+  const [cursor, setCursor] = useState({ line: 1, column: 1 });
+  const [pendingJump, setPendingJump] = useState<PendingJump | null>(null);
+  const [editorReady, setEditorReady] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  const activeRef = useRef(true);
+  const projectRef = useRef(project);
+  projectRef.current = project;
+
+  const {
+    prefs,
+    setPrefs,
+    sidebarOpen,
+    setSidebarOpen,
+    sidebarView,
+    setSidebarView,
+    bottomOpen,
+    setBottomOpen,
+    panelTab,
+    setPanelTab,
+    mobileView,
+    setMobileView,
+    searchFocusToken,
+    setSearchFocusToken,
+    fullscreen,
+    resizing,
+    shellRef,
+    startDrag,
+    toggleFullscreen,
+    openSidebar,
+    openProblems,
+    openConsole,
+    openTerminal,
+    openMobilePanel,
+    selectMobileView,
+    closeBottomPanel,
+  } = usePlaygroundUi();
+
+  const {
+    logs,
+    setLogs,
+    problems,
+    previewDoc,
+    runId,
+    building,
+    stale,
+    iframeRef,
+    runWith,
+    runCode,
+    clearOutput,
+  } = usePreviewRunner(project.files, project.entry, prefs.autoRun);
+
+  const {
+    lines: terminalLines,
+    run: runTerminal,
+    clear: clearTerminal,
+  } = useTerminal(project, setProject);
+
+  const { request: dialogRequest, openPrompt, openConfirm, closeDialog } =
+    useDialog();
+
+  const activeFile =
+    project.files.find((file) => file.path === project.activePath) ??
+    project.files[0];
+
+  const hasErrors = problems.some((problem) => problem.severity === "error");
+  const errorCount = problems.filter((problem) => problem.severity === "error").length;
+  const warningCount = problems.length - errorCount;
+  const firstError = problems.find((problem) => problem.severity === "error");
+  const templateIds = useMemo(
+    () => new Set(playgrounds.map((template) => template.slug)),
+    []
   );
-  const [previewDoc, setPreviewDoc] = useState(() => buildDocument(files));
-  const [runId, setRunId] = useState(0);
-  const [activeFile, setActiveFile] = useState<PlaygroundFileKey>("html");
-  const [autoRun, setAutoRun] = useState(true);
-  const [logs, setLogs] = useState<ConsoleEntry[]>([]);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const logIdRef = useRef(0);
+  const isCustomProject = !templateIds.has(project.id);
+
+  const showToast = useCallback(
+    (message: string, tone: "info" | "error" = "info") => {
+      window.clearTimeout(toastTimerRef.current);
+      setToast({ id: Date.now(), message, tone });
+      toastTimerRef.current = window.setTimeout(() => setToast(null), 3400);
+    },
+    []
+  );
+
+  const {
+    selectTemplate,
+    createFile,
+    renameFile,
+    deleteFile,
+    resetProject,
+    exportProject,
+    importProject,
+  } = useProjectActions({
+    project,
+    setProject,
+    runWith,
+    showToast,
+    openPrompt,
+    openConfirm,
+    clearOutput,
+    clearTerminal,
+    setMobileView,
+    setSidebarOpen,
+    setSidebarView,
+  });
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(toastTimerRef.current);
+    },
+    []
+  );
 
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      const frame = iframeRef.current;
+    activeRef.current = true;
 
-      if (!frame || event.source !== frame.contentWindow) {
-        return;
-      }
-
-      const data = event.data as
-        | { __ncodePlayground?: unknown; level?: unknown; message?: unknown }
-        | null;
-
-      if (
-        !data ||
-        data.__ncodePlayground !== true ||
-        !isLogLevel(data.level) ||
-        typeof data.message !== "string"
-      ) {
-        return;
-      }
-
-      logIdRef.current += 1;
-      const entry: ConsoleEntry = {
-        id: logIdRef.current,
-        level: data.level,
-        message: data.message.slice(0, 500),
-      };
-
-      setLogs((current) => [...current.slice(-39), entry]);
+    return () => {
+      activeRef.current = false;
+      window.setTimeout(() => {
+        if (!activeRef.current) {
+          monaco.editor.getModels().forEach((model) => model.dispose());
+        }
+      }, 0);
     };
-
-    window.addEventListener("message", handleMessage);
-
-    return () => window.removeEventListener("message", handleMessage);
   }, []);
 
   useEffect(() => {
-    if (!templateSlug) {
-      return;
-    }
-
     const timer = window.setTimeout(() => {
-      try {
-        window.localStorage.setItem(
-          `${DRAFT_PREFIX}${templateSlug}`,
-          JSON.stringify(files)
-        );
-      } catch {
-        // Draf tetap jalan di memori walau storage diblokir.
+      const ok = saveProject(project);
+      setSaveState(ok ? "saved" : "error");
+
+      if (ok) {
+        setSavedAt(new Date());
       }
     }, 500);
 
+    setSaveState("saving");
+
     return () => window.clearTimeout(timer);
-  }, [files, templateSlug]);
+  }, [project]);
 
   useEffect(() => {
-    if (!autoRun) {
+    const flush = () => saveProject(projectRef.current);
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, []);
+
+  useEffect(() => {
+    rememberLastProject(project.id);
+  }, [project.id]);
+
+  useEffect(() => {
+    if (!pendingJump || pendingJump.path !== project.activePath || !editorReady) {
       return;
     }
 
-    const timer = window.setTimeout(() => {
-      setPreviewDoc(buildDocument(files));
-      setRunId((value) => value + 1);
-      setLogs([]);
-    }, 400);
+    const editor = editorRef.current;
 
-    return () => window.clearTimeout(timer);
-  }, [autoRun, files]);
-
-  const template =
-    playgrounds.find((item) => item.slug === templateSlug) ?? defaultTemplate;
-
-  if (!template) {
-    return <NotFoundPage />;
-  }
-
-  const selectTemplate = (slug: string) => {
-    const next = playgrounds.find((item) => item.slug === slug);
-
-    if (!next) {
+    if (!editor) {
       return;
     }
 
-    const nextFiles = loadDraft(next.slug, next.files);
-    setTemplateSlug(next.slug);
-    setFiles(nextFiles);
-    setActiveFile("html");
-    setLogs([]);
-    setPreviewDoc(buildDocument(nextFiles));
-    setRunId((value) => value + 1);
+    const position = {
+      lineNumber: Math.max(1, pendingJump.line),
+      column: Math.max(1, pendingJump.column),
+    };
+
+    editor.setPosition(position);
+    editor.revealPositionInCenter(position, monaco.editor.ScrollType.Smooth);
+    editor.focus();
+    setPendingJump(null);
+  }, [editorReady, pendingJump, project.activePath]);
+
+  const saveNow = useCallback(() => {
+    const ok = saveProject(project);
+    setSaveState(ok ? "saved" : "error");
+
+    if (ok) {
+      setSavedAt(new Date());
+    }
+
+    showToast(
+      ok
+        ? "Draf tersimpan di browser ini."
+        : "Gagal menyimpan draf. Storage penuh atau diblokir.",
+      ok ? "info" : "error"
+    );
+  }, [project, showToast]);
+
+  usePlaygroundShortcuts({
+    saveNow,
+    runCode,
+    toggleFullscreen: () => void toggleFullscreen(),
+    openTerminal,
+    toggleSidebar: () => setSidebarOpen((value) => !value),
+    togglePanel: () => setBottomOpen((value) => !value),
+    openSearch: () => {
+      setSidebarView("search");
+      setSidebarOpen(true);
+      setSearchFocusToken((value) => value + 1);
+    },
+    closeSidebar: () => setSidebarOpen(false),
+  });
+
+  const updateFileContent = useCallback(
+    (path: string, content: string) => {
+      setProject((current) => ({
+        ...current,
+        files: current.files.map((file) =>
+          file.path === path ? { ...file, content } : file
+        ),
+      }));
+    },
+    []
+  );
+
+  const openFile = useCallback(
+    (path: string) => {
+      setProject((current) => ({
+        ...current,
+        activePath: path,
+        openPaths: current.openPaths.includes(path)
+          ? current.openPaths
+          : [...current.openPaths, path].slice(-12),
+      }));
+      setMobileView("code");
+
+      if (isMobileViewport()) {
+        setSidebarOpen(false);
+      }
+    },
+    [setMobileView, setSidebarOpen]
+  );
+
+  const closeTab = useCallback((path: string) => {
+    setProject((current) => {
+      if (current.openPaths.length <= 1) {
+        return current;
+      }
+
+      const index = current.openPaths.indexOf(path);
+      const nextOpen = current.openPaths.filter((item) => item !== path);
+      const nextActive =
+        current.activePath === path
+          ? nextOpen[Math.min(Math.max(index, 0), nextOpen.length - 1)] ??
+            current.entry
+          : current.activePath;
+
+      return {
+        ...current,
+        openPaths: nextOpen,
+        activePath: nextActive,
+      };
+    });
+  }, []);
+
+  const jumpTo = useCallback(
+    (path: string, line: number, column = 1) => {
+      setProject((current) => ({
+        ...current,
+        activePath: path,
+        openPaths: current.openPaths.includes(path)
+          ? current.openPaths
+          : [...current.openPaths, path].slice(-12),
+      }));
+      setPendingJump({ path, line, column });
+      setMobileView("code");
+
+      if (isMobileViewport()) {
+        setSidebarOpen(false);
+      }
+    },
+    [setMobileView, setSidebarOpen]
+  );
+
+  const handleEditorMount: OnMount = (editor) => {
+    editorRef.current = editor;
+    setEditorReady(true);
+    const position = editor.getPosition();
+
+    if (position) {
+      setCursor({ line: position.lineNumber, column: position.column });
+    }
+
+    editor.onDidChangeCursorPosition((event) => {
+      setCursor({
+        line: event.position.lineNumber,
+        column: event.position.column,
+      });
+    });
   };
 
-  const runCode = () => {
-    setPreviewDoc(buildDocument(files));
-    setRunId((value) => value + 1);
-    setLogs([]);
-  };
+  const saveLabel =
+    saveState === "saving"
+      ? "Menyimpan…"
+      : saveState === "error"
+        ? "Gagal menyimpan"
+        : `Tersimpan ${savedAt.toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`;
 
-  const resetCode = () => {
-    const starter = { ...template.files };
-    setFiles(starter);
-    setLogs([]);
-    setPreviewDoc(buildDocument(starter));
-    setRunId((value) => value + 1);
-  };
-
-  const clearLogs = () => setLogs([]);
-  const activeValue = files[activeFile];
-  const lineCount = activeValue.split("\n").length;
-  const activeLabel =
-    FILE_TABS.find((tab) => tab.key === activeFile)?.label ?? "HTML";
+  const showBottomPanel = bottomOpen || mobileView === "console";
 
   return (
-    <div className="playground-page">
-      <main>
-        <section className="rm-hero" aria-labelledby="playground-title">
-          <div className="rm-hero__bg" aria-hidden="true" />
+    <div
+      className={cx(
+        "pg-shell",
+        fullscreen && "pg-shell--fullscreen",
+        resizing && "is-resizing"
+      )}
+      ref={shellRef}
+      data-mobile-view={mobileView}
+      data-theme={theme}
+    >
+      <PlaygroundTopbar
+        project={project}
+        isCustomProject={isCustomProject}
+        theme={theme}
+        fullscreen={fullscreen}
+        building={building}
+        onSelectTemplate={selectTemplate}
+        onRun={runCode}
+        onSave={saveNow}
+        onExport={exportProject}
+        onImport={(file) => void importProject(file)}
+        onReset={resetProject}
+        onToggleFullscreen={() => void toggleFullscreen()}
+        onToggleTheme={toggleTheme}
+      />
 
-          <SiteHeader variant="playground" />
+      <MobileTabs
+        sidebarOpen={sidebarOpen}
+        mobileView={mobileView}
+        errorCount={errorCount}
+        logCount={logs.length}
+        onToggleFiles={() => setSidebarOpen((value) => !value)}
+        onView={selectMobileView}
+        onOpenPanel={openMobilePanel}
+      />
 
-          <h1 className="rm-hero__title" id="playground-title">
-            Coba kode web langsung di browser.
-          </h1>
-          <p className="rm-hero__sub">
-            Tulis HTML, CSS, dan JavaScript, lalu lihat hasilnya tanpa
-            instalasi. Ini versi awal, jadi belum semua fitur editor lengkap
-            tersedia.
-          </p>
-        </section>
+      <div className="pg-main">
+        <ActivityBar
+          sidebarOpen={sidebarOpen}
+          sidebarView={sidebarView}
+          theme={theme}
+          onSelect={openSidebar}
+          onToggleTheme={toggleTheme}
+        />
 
-        <div className="pg-body">
-          <section className="pg-intro" aria-labelledby="pg-intro-title">
-            <div>
-              <p className="eyebrow">Versi awal</p>
-              <h2 className="pg-intro__title" id="pg-intro-title">
-                Satu editor, tiga file, preview aman.
-              </h2>
-              <p className="pg-intro__desc">
-                Belum ada autocomplete, IntelliSense, atau penyimpanan ke
-                server. Draf tersimpan otomatis di browser ini saja, dan
-                preview berjalan di dalam iframe sandbox tanpa akses ke sesi
-                aplikasi.
-              </p>
-            </div>
-
-            <div className="pg-templates">
-              <span className="filter-label" id="pg-template-label">
-                Template
-              </span>
-              <div
-                className="filter-chips"
-                role="group"
-                aria-labelledby="pg-template-label"
-              >
-                {playgrounds.map((item) => (
-                  <button
-                    className="filter-chip"
-                    type="button"
-                    key={item.slug}
-                    aria-pressed={item.slug === templateSlug}
-                    onClick={() => selectTemplate(item.slug)}
-                  >
-                    {item.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <p className="pg-intro__hint">
-              <Link to="/proyek/website-nusantara-code">
-                Lihat progres fitur ini di halaman proyek
-              </Link>
-              .
-            </p>
-          </section>
-
-          <div className="pg-workspace">
-            <section className="pg-editor" aria-label="Editor kode">
-              <div className="pg-panel__head">
-                <div
-                  className="pg-file-tabs"
-                  role="group"
-                  aria-label="Pilih file"
-                >
-                  {FILE_TABS.map((tab) => (
-                    <button
-                      className="pg-file-tab"
-                      type="button"
-                      key={tab.key}
-                      aria-pressed={activeFile === tab.key}
-                      onClick={() => setActiveFile(tab.key)}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="pg-panel__actions">
-                  <label className="pg-check">
-                    <input
-                      id="pg-autorun"
-                      name="pg-autorun"
-                      type="checkbox"
-                      checked={autoRun}
-                      onChange={(event) => setAutoRun(event.target.checked)}
-                    />
-                    <span>Otomatis</span>
-                  </label>
-                  <button
-                    className="pg-button pg-button--primary"
-                    type="button"
-                    onClick={runCode}
-                  >
-                    Jalankan
-                  </button>
-                  <button
-                    className="pg-button"
-                    type="button"
-                    onClick={resetCode}
-                  >
-                    Reset
-                  </button>
-                </div>
-              </div>
-
-              <div className="pg-editor__meta">
-                <span>{activeLabel}</span>
-                <span>
-                  {lineCount} baris · draf tersimpan di browser
-                </span>
-              </div>
-
-              <textarea
-                className="pg-textarea"
-                id="pg-editor"
-                name="pg-editor"
-                value={activeValue}
-                spellCheck={false}
-                aria-label={`Isi file ${activeLabel}`}
-                onChange={(event) =>
-                  setFiles((current) => ({
-                    ...current,
-                    [activeFile]: event.target.value,
-                  }))
-                }
-              />
-            </section>
-
-            <section className="pg-output" aria-label="Hasil kode">
-              <div className="pg-preview">
-                <div className="pg-panel__head">
-                  <h2 className="pg-panel__title">Preview</h2>
-                  <span className="pg-panel__badge">sandbox</span>
-                </div>
-                <iframe
-                  key={runId}
-                  ref={iframeRef}
-                  className="pg-frame"
-                  title="Preview kode playground"
-                  sandbox="allow-scripts allow-forms"
-                  referrerPolicy="no-referrer"
-                  srcDoc={previewDoc}
-                />
-              </div>
-
-              <div className="pg-console">
-                <div className="pg-panel__head">
-                  <h2 className="pg-panel__title">Console</h2>
-                  <button
-                    className="pg-button pg-button--small"
-                    type="button"
-                    onClick={clearLogs}
-                    disabled={logs.length === 0}
-                  >
-                    Bersihkan
-                  </button>
-                </div>
-
-                {logs.length > 0 ? (
-                  <ol className="pg-log-list" aria-live="polite">
-                    {logs.map((entry) => (
-                      <li
-                        className={`pg-log pg-log--${entry.level}`}
-                        key={entry.id}
-                      >
-                        <span className="pg-log__level">{entry.level}</span>
-                        <code className="pg-log__message">{entry.message}</code>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="pg-empty">
-                    Belum ada log. Jalankan kode untuk melihat console.log,
-                    console.warn, error runtime, atau pesan dari kode kamu.
-                  </p>
-                )}
-              </div>
-            </section>
+        <aside
+          id="pg-sidebar"
+          className={cx("pg-sidebar", !sidebarOpen && "is-collapsed")}
+          style={{ width: sidebarOpen ? prefs.sidebarWidth : 0 }}
+          aria-label={sidebarView === "explorer" ? "Explorer file" : "Pencarian"}
+        >
+          <div
+            className="pg-sidebar__switch"
+            role="tablist"
+            aria-label="Mode panel samping"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sidebarView === "explorer"}
+              onClick={() => setSidebarView("explorer")}
+            >
+              <Icon name="files" size={14} />
+              Explorer
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sidebarView === "search"}
+              onClick={() => {
+                setSidebarView("search");
+                setSearchFocusToken((value) => value + 1);
+              }}
+            >
+              <Icon name="search" size={14} />
+              Cari
+            </button>
           </div>
-        </div>
-      </main>
 
-      <SiteFooter variant="roadmap" />
+          {sidebarView === "explorer" ? (
+            <FileExplorer
+              files={project.files}
+              entry={project.entry}
+              activePath={project.activePath}
+              onOpen={openFile}
+              onCreate={createFile}
+              onRename={renameFile}
+              onDelete={deleteFile}
+            />
+          ) : (
+            <SearchPanel
+              files={project.files}
+              focusToken={searchFocusToken}
+              onOpen={jumpTo}
+            />
+          )}
+        </aside>
+
+        {sidebarOpen ? (
+          <>
+            <div
+              className="pg-splitter pg-splitter--vertical"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Ubah lebar panel file"
+              onPointerDown={startDrag("sidebar")}
+            />
+            <button
+              className="pg-sidebar-backdrop"
+              type="button"
+              aria-label="Tutup panel file"
+              onClick={() => setSidebarOpen(false)}
+            />
+          </>
+        ) : null}
+
+        <section className="pg-workbench" aria-label="Area kerja">
+          <div className="pg-editrow">
+            <EditorPane
+              project={project}
+              activeFile={activeFile}
+              theme={theme}
+              onMount={handleEditorMount}
+              onChange={updateFileContent}
+              onSelectTab={openFile}
+              onCloseTab={closeTab}
+            />
+
+            <div
+              className="pg-splitter pg-splitter--horizontal pg-splitter--preview"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Ubah lebar preview"
+              onPointerDown={startDrag("preview")}
+            />
+
+            <PreviewPane
+              srcDoc={previewDoc}
+              runId={runId}
+              width={prefs.previewWidth}
+              building={building}
+              hasErrors={hasErrors}
+              stale={stale}
+              autoRun={prefs.autoRun}
+              firstError={firstError}
+              iframeRef={iframeRef}
+              onRun={runCode}
+              onToggleAutoRun={(value) =>
+                setPrefs((current) => ({ ...current, autoRun: value }))
+              }
+              onOpenProblems={openProblems}
+            />
+          </div>
+
+          {showBottomPanel ? (
+            <>
+              <div
+                className="pg-splitter pg-splitter--horizontal pg-splitter--panel"
+                role="separator"
+                aria-orientation="horizontal"
+                aria-label="Ubah tinggi panel bawah"
+                onPointerDown={startDrag("bottom")}
+              />
+              <BottomPanel
+                logs={logs}
+                problems={problems}
+                terminalLines={terminalLines}
+                terminalCwd="~/playground"
+                activeTab={panelTab}
+                height={prefs.bottomHeight}
+                onTabChange={setPanelTab}
+                onClearLogs={() => setLogs([])}
+                onClearTerminal={clearTerminal}
+                onTerminalCommand={runTerminal}
+                onOpenProblem={(problem) => {
+                  if (problem.file) {
+                    jumpTo(
+                      problem.file,
+                      problem.line ?? 1,
+                      problem.column ?? 1
+                    );
+                  }
+                }}
+                onClose={closeBottomPanel}
+              />
+            </>
+          ) : null}
+        </section>
+      </div>
+
+      <StatusBar
+        fileCount={project.files.length}
+        tabCount={project.openPaths.length}
+        errorCount={errorCount}
+        warningCount={warningCount}
+        logCount={logs.length}
+        terminalCount={terminalLines.length}
+        saveLabel={saveLabel}
+        saveError={saveState === "error"}
+        language={describeLanguage(project.activePath)}
+        cursor={cursor}
+        onOpenProblems={openProblems}
+        onOpenConsole={openConsole}
+        onOpenTerminal={openTerminal}
+      />
+
+      <Toast toast={toast} onClose={() => setToast(null)} />
+
+      <Dialog request={dialogRequest} onClose={closeDialog} />
     </div>
   );
 }

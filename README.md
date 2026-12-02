@@ -69,13 +69,13 @@ Detail setiap folder ada di [docs/04-struktur-folder.md](docs/04-struktur-folder
 | `/blog/:slug` | Halaman detail catatan komunitas |
 | `/proyek` | Daftar proyek, progres, dan papan ide komunitas |
 | `/proyek/:slug` | Detail proyek: kontributor, stack, progres, fitur yang belum tersedia, repo/demo |
-| `/playground` | Playground HTML/CSS/JS versi awal dengan preview sandbox dan console |
+| `/playground` | Mini IDE di browser (Monaco Editor, multi-file, TS/React, terminal dependency, preview, console) |
 | `*` | Halaman 404 |
 
 ## Fitur yang sudah berjalan
 
 - **Papan ide dan proyek:** ide punya stage (`usulan`, `cari-tim`, `dibangun`, `naik-proyek`), progres opsional, dan tautan preview. Proyek menampilkan progres, fitur yang belum tersedia, ikon stack, kontributor, serta tautan repo/demo yang tervalidasi.
-- **Playground versi awal:** tiga file (HTML/CSS/JS), pilihan template, auto-run, tombol jalankan/reset, draf `localStorage`, preview iframe sandbox, dan panel console. Belum ada autocomplete, TypeScript/React, penyimpanan server, atau tautan berbagi.
+- **Playground / Mini IDE:** editor Monaco (dimuat dengan `React.lazy`), workspace multi-file (explorer, cari lintas file, tab, dialog in-app), dukungan HTML/CSS/JS, TypeScript, dan React lewat `esbuild-wasm`, terminal dependency (`npm install`/`uninstall`/`ls` tersimpan di `localStorage` dan di-resolve via `esm.sh`), ekspor/impor JSON, live preview sandbox, serta panel console dan problems. Belum ada penyimpanan server atau tautan berbagi `/playground/:id`.
 - **Tema terang/gelap:** tersimpan di `localStorage` dan mengikuti preferensi sistem saat pertama dibuka.
 
 ## Cara berkontribusi

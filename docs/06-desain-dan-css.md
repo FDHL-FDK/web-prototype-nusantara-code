@@ -25,10 +25,9 @@ reveal.css
 roadmap.css
 blog-detail.css
 projects.css
-playground.css
 ```
 
-Taruh CSS baru di file area yang sesuai (atau buat file baru dan impor di `main.tsx`), jangan mengimpor CSS acak dari dalam file komponen.
+Taruh CSS baru di file area yang sesuai (atau buat file baru dan impor di `main.tsx`), jangan mengimpor CSS acak dari dalam file komponen. Khusus `playground.css` (yang memecah gaya mini IDE ke `apps/web/src/styles/playground/`), file tersebut diimpor oleh `PlaygroundPage.tsx` agar ikut ter-code-split bersama `React.lazy`.
 
 ## Tipografi, radius, dan aksen hangat
 

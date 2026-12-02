@@ -9,7 +9,7 @@ Semua data konten ada di `packages/content/src`:
 - `roadmaps.ts` untuk daftar roadmap dan langkah belajarnya.
 - `ideas.ts` untuk papan ide, stage, dan progres ide.
 - `projects.ts` untuk daftar proyek, progres, fitur yang belum tersedia, stack, dan kontributor.
-- `playgrounds.ts` untuk starter template Playground.
+- `playgrounds/` untuk starter template Playground.
 
 Komponen React di `apps/web` hanya bertugas menampilkan data tersebut.
 
@@ -17,9 +17,9 @@ Komponen React di `apps/web` hanya bertugas menampilkan data tersebut.
 
 Ubah field `progress` di `packages/content/src/projects.ts` atau `packages/content/src/ideas.ts`, lalu sesuaikan `missingFeatures` pada perubahan yang sama. Untuk ide yang sudah punya versi awal, pakai stage `dibangun` dan isi `previewUrl` (misalnya `/playground`). Kalau ide sudah resmi menjadi proyek, ubah stage menjadi `naik-proyek` agar tidak lagi tampil di papan ide. Angka progres harus mencerminkan fitur yang benar-benar sudah bisa dipakai.
 
-### Kenapa Playground belum punya autocomplete atau fitur simpan?
+### Kenapa Playground belum punya simpan ke server atau tautan berbagi?
 
-Playground memang dirilis sebagai versi awal. Editor memakai `<textarea>` sederhana dan draf hanya disimpan di `localStorage` browser, belum ada autocomplete, IntelliSense, dukungan TypeScript/React, penyimpanan ke server, atau tautan berbagi `/playground/:id`. Fitur-fitur itu tercatat di `missingFeatures` proyek dan akan ditambahkan bertahap.
+Playground saat ini berjalan 100% di browser memakai **Monaco Editor** dan **`esbuild-wasm`** (termasuk dukungan multi-file, TypeScript/React, serta terminal dependency ke `package.json` yang tersimpan di `localStorage`). Penyimpanan snippet ke server Cloudflare D1 dan tautan berbagi `/playground/:id` belum dibuat karena membutuhkan API backend Fase 2, dan tetap tercatat di `missingFeatures` proyek.
 
 ### Kenapa ikon Cloudflare Workers, D1, dan R2 berwarna oranye?
 

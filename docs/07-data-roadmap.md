@@ -11,7 +11,7 @@ Semua konten dan teks disimpan di `packages/content/src`:
 | `roadmaps.ts` | Data tiga roadmap belajar beserta tahapan dan kartu samping |
 | `ideas.ts` | Papan ide komunitas, stage, progres, peran yang dicari, dan tautan preview |
 | `projects.ts` | Daftar proyek, status, progres, fitur yang belum tersedia, stack, kontributor, dan tautan repo/demo |
-| `playgrounds.ts` | Starter template Playground (HTML, CSS, JavaScript) |
+| `playgrounds/` | Starter template Playground multi-file (`halaman-profil`, `daftar-tugas`, `landing-page`, `typescript-dasar`, `react-typescript`, `proyek-kosong`) |
 | `types.ts` | Tipe TypeScript agar bentuk data selalu konsisten |
 | `index.ts` | Daftar ekspor paket `@ncode/content` |
 
@@ -121,7 +121,7 @@ Aturan stage:
 - `dibangun`: sudah punya versi awal; isi `progress` dan `previewUrl` bila tersedia.
 - `naik-proyek`: ide sudah dipindahkan menjadi entri di `projects.ts`, sehingga tidak lagi ditampilkan di papan ide.
 
-Progres ide harus jujur. Saat ini ide **Playground latihan web di browser** memakai `stage: "dibangun"` dan `progress: 60` karena editornya sudah bisa dipakai, tetapi penyimpanan snippet dan berbagi tautan belum selesai.
+Progres ide harus jujur. Saat ini ide **Playground latihan web di browser** memakai `stage: "dibangun"` dan `progress: 85` karena mini IDE di browser (Monaco, multi-file, TypeScript/React, terminal dependency) sudah berjalan, tetapi penyimpanan snippet di server dan tautan berbagi `/playground/:id` belum selesai.
 
 ## Skema proyek (`ProjectItem`)
 
@@ -148,24 +148,29 @@ Halaman detail hanya menampilkan tautan eksternal setelah lolos validasi `https:
 
 ## Skema template Playground (`PlaygroundTemplate`)
 
-Template berada di `packages/content/src/playgrounds.ts` dan tampil sebagai pilihan di `/playground`.
+Template berada di `packages/content/src/playgrounds/` (digabung lewat `index.ts`) dan tampil sebagai pilihan di `/playground`.
 
 ```ts
+type PlaygroundTemplateKind = "static" | "typescript" | "react";
+
+interface PlaygroundFile {
+  path: string;
+  content: string;
+}
+
 interface PlaygroundTemplate {
   slug: string;
   title: string;
   description: string;
-  files: {
-    html: string;
-    css: string;
-    js: string;
-  };
+  kind: PlaygroundTemplateKind;
+  entry: string;
+  files: PlaygroundFile[];
 }
 ```
 
-- Setiap template otomatis mendapat draf `localStorage` dengan kunci `ncode-playground:<slug>`.
-- Menambah template baru cukup menambahkan objek ke array `playgrounds`; chip pilihan dan editor akan menyesuaikan.
-- Playground saat ini hanya berjalan di browser. Penyimpanan snippet ke server, tautan berbagi `/playground/:id`, autocomplete, dan dukungan TypeScript/React belum tersedia.
+- Setiap proyek otomatis mendapat draf `localStorage` dengan kunci `ncode-playground:v2:project:<id>` (draf lama v1 dimigrasikan otomatis).
+- Menambah template baru cukup membuat file modul di `packages/content/src/playgrounds/` lalu mendaftarkannya di `playgrounds/index.ts`.
+- Playground saat ini berjalan 100% di browser (termasuk bundel TS/React lewat `esbuild-wasm` dan dependency `package.json` lewat `esm.sh`). Penyimpanan snippet ke server dan tautan berbagi `/playground/:id` masih menunggu tahap API/D1.
 
 ## Aturan penulisan konten
 

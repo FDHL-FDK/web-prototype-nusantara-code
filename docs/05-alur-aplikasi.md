@@ -5,8 +5,8 @@
 Saat pengunjung membuka website:
 
 1. Browser memuat `apps/web/index.html` yang punya elemen `<div id="root"></div>`.
-2. `/src/main.tsx` memuat semua file CSS berurutan (`tokens.css`, `header.css`, CSS tiap section landing page, `roadmap.css`, `blog-detail.css`, `projects.css`, dan `playground.css`), lalu me-mount `<App />`.
-3. `App.tsx` menjalankan `BrowserRouter`, memasang `ScrollManager`, lalu memilih halaman lewat `<Routes>`.
+2. `/src/main.tsx` memuat semua file CSS utama (`tokens.css`, `header.css`, CSS tiap section landing page, `roadmap.css`, `blog-detail.css`, dan `projects.css`), lalu me-mount `<App />`. CSS Playground (`playground.css`) dimuat lazy bersama `PlaygroundPage`.
+3. `App.tsx` menjalankan `BrowserRouter`, memasang `ScrollManager`, lalu memilih halaman lewat `<Routes>` (dengan `React.lazy` + `Suspense` untuk `/playground`).
 
 ## Peta rute
 
@@ -17,7 +17,7 @@ Saat pengunjung membuka website:
 | `/blog/:slug` | `BlogPage` | Detail catatan/artikel komunitas |
 | `/proyek` | `ProjectsPage` | Daftar proyek berjalan dan papan ide komunitas |
 | `/proyek/:slug` | `ProjectDetailPage` | Detail proyek, kontributor, stack, progres, repo, dan demo |
-| `/playground` | `PlaygroundPage` | Editor HTML/CSS/JS versi awal dengan preview dan console |
+| `/playground` | `PlaygroundPage` (lazy) | Mini IDE di browser: Monaco Editor, multi-file, TS/React, terminal dependency, preview, dan console |
 | `*` | `NotFoundPage` | Halaman 404 saat rute atau slug tidak ditemukan |
 
 Karena memakai `BrowserRouter`, server hosting wajib mengarahkan path rute SPA ke `index.html`. Di Cloudflare Workers, perilaku ini sudah ditangani oleh `"not_found_handling": "single-page-application"` di `wrangler.jsonc`.
@@ -56,16 +56,17 @@ Menu utama memakai anchor ke section landing page (`#home`, `#about`, `#roadmap`
 - Progres proyek dan ide memakai `role="progressbar"` dengan `aria-valuenow`, sementara fitur yang belum selesai ditulis sebagai daftar agar tidak ada klaim berlebihan.
 - Pengajuan ide dan pembaruan proyek memakai formulir GitHub Issue di `.github/ISSUE_TEMPLATE/`.
 
-## Playground versi awal (`/playground`)
+## Playground / Mini IDE (`/playground`)
 
-- Template starter berada di `packages/content/src/playgrounds.ts` (HTML, CSS, JavaScript).
-- Editor memakai `<textarea>` sederhana, bukan Monaco/CodeMirror, agar bundle tetap ringan. Ini sengaja belum 100%: belum ada autocomplete, IntelliSense, atau dukungan TypeScript/React.
-- Pengguna bisa berpindah template, memilih tab HTML/CSS/JavaScript, menyalakan/mematikan **Otomatis**, lalu memakai tombol **Jalankan** dan **Reset** ke starter.
-- Draf disimpan otomatis ke `localStorage` dengan kunci `ncode-playground:<slug>` setelah jeda singkat (500 ms), sehingga draf per template tidak saling menimpa.
-- Saat **Otomatis** aktif, preview dijalankan ulang dengan jeda 400 ms setelah kode berubah. Tombol **Jalankan** memaksa render ulang tanpa menunggu.
+- Template starter berada di `packages/content/src/playgrounds/` (`halaman-profil`, `daftar-tugas`, `landing-page`, `typescript-dasar`, `react-typescript`, dan `proyek-kosong`).
+- Halaman `/playground` dimuat memakai `React.lazy` di `App.tsx` agar bundle Monaco Editor dan `esbuild-wasm` tidak membebani landing page.
+- Workspace mendukung explorer multi-file (buat, ubah nama, hapus dengan dialog in-app), tab file, pencarian lintas file, pintasan keyboard (`Ctrl/Cmd+S`, `Ctrl/Cmd+Enter`, `Ctrl/Cmd+B`, `Ctrl/Cmd+J`, `Ctrl/Cmd+Shift+F`, `Ctrl/Cmd+\``, `F11`), ekspor/impor proyek JSON, dan reset template.
+- Kode JS/TS/JSX/TSX dibundel di browser dengan `esbuild-wasm`; dependency di `package.json` dapat dikelola lewat tab **Terminal** (`npm install`, `npm uninstall`, `npm ls`, `npm init`) dan di-resolve melalui `esm.sh` + `importmap` saat preview berjalan.
+- Draf proyek disimpan otomatis ke `localStorage` (`ncode-playground:v2:project:<id>` dan `ncode-playground:v2:last`, dengan migrasi otomatis dari draf v1) setelah jeda 500 ms; preferensi panel disimpan di `ncode-playground:v2:ui`.
+- Saat **Otomatis** aktif, build & preview dijalankan ulang setelah jeda 650 ms (dengan token pembatalan agar build lama tidak menimpa perubahan terbaru). Tombol **Jalankan** memaksa build ulang langsung.
 - Preview memakai `<iframe sandbox="allow-scripts allow-forms">` tanpa `allow-same-origin`, supaya contoh dengan form tetap bisa dicoba tetapi kode pengguna tidak bisa mengakses sesi aplikasi. Pesan console hanya diterima bila `event.source` cocok dengan iframe preview, lalu dirender sebagai teks React biasa.
-- Panel console menampilkan `log`, `warn`, `error`, error runtime, dan promise yang ditolak. Setiap pesan dipotong maksimal 500 karakter dan daftar disimpan maksimal 40 entri terakhir agar tab tidak membebani browser.
-- Penyimpanan snippet ke server dan tautan berbagi `/playground/:id` masih masuk daftar fitur yang belum tersedia, bersama autocomplete dan integrasi Cloudflare R2.
+- Panel bawah memiliki tiga tab: **Console** (maks 200 log terbaru), **Problems** (error/warning build `esbuild-wasm` yang bisa diklik untuk melompat ke baris terkait), dan **Terminal** (maks 300 baris log).
+- Penyimpanan snippet ke server dan tautan berbagi `/playground/:id` masih masuk daftar fitur yang belum tersedia, bersama CMS D1 dan integrasi Cloudflare R2.
 
 ## Cara kerja Blog dan Contact
 
@@ -91,8 +92,8 @@ Bagian kontak dirancang supaya fungsional walaupun tautan komunitas eksternal (s
 | Section aktif header | `useActiveSection` | Garis bawah menu saat scroll di landing page |
 | Tema terang/gelap | `useTheme` | Menyimpan pilihan di `localStorage` dan menulis `data-theme` |
 | Filter status & teknologi proyek | `ProjectsPage.tsx` | Menyaring kartu proyek dan memicu empty state |
-| Template, file, auto-run, dan log Playground | `PlaygroundPage.tsx` | Menjaga isi editor, pilihan template, status preview, dan console |
-| Draf Playground | `localStorage` (`ncode-playground:<slug>`) | Menyimpan pekerjaan per template agar tidak hilang saat refresh |
+| Template, file, terminal, auto-run, dan log Playground | `PlaygroundPage.tsx` + `hooks/use*.ts` | Menjaga file proyek, panel IDE, status build, terminal, dan console |
+| Draf & preferensi Playground | `localStorage` (`ncode-playground:v2:*`) | Menyimpan pekerjaan per proyek dan ukuran panel agar tidak hilang saat refresh |
 | Topik & status salin kontak | `Contact.tsx` | Menjaga pilihan topik dan menampilkan status validasi/salin |
 
 Aplikasi sengaja belum memakai state manager global (Redux/Zustand) karena semua state masih bersifat lokal per fitur.
