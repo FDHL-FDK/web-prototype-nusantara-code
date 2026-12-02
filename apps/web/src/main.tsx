@@ -14,6 +14,7 @@ import "./styles/reveal.css";
 import "./styles/roadmap.css";
 import "./styles/blog-detail.css";
 import "./styles/projects.css";
+import "./styles/playground.css";
 
 const container = document.getElementById("root");
 

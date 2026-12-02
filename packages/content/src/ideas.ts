@@ -8,7 +8,8 @@ export const ideas: IdeaItem[] = [
       "Pemula sering berhenti di langkah instalasi sebelum sempat mencoba HTML, CSS, dan JavaScript. Materi roadmap juga belum punya tempat latihan langsung.",
     proposedSolution:
       "Editor kode multi-file sederhana dengan live preview dan panel console, dimulai dari iframe sandbox tanpa backend. Snippet bisa dibagikan lewat tautan setelah tahap penyimpanan siap.",
-    stage: "cari-tim",
+    stage: "dibangun",
+    progress: 60,
     neededRoles: ["UI/UX Design", "Frontend"],
     suggestedStack: ["React", "TypeScript", "CodeMirror 6"],
     proposer: {
@@ -16,6 +17,7 @@ export const ideas: IdeaItem[] = [
     },
     discussionUrl:
       "https://github.com/divodin/web-prototype-nusantara-code/issues",
+    previewUrl: "/playground",
   },
   {
     slug: "cms-komunitas-ringan",

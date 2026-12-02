@@ -153,7 +153,7 @@ export interface FooterContent {
   roadmapAction: string;
 }
 
-export type IdeaStage = "usulan" | "cari-tim" | "naik-proyek";
+export type IdeaStage = "usulan" | "cari-tim" | "dibangun" | "naik-proyek";
 
 export interface IdeaProposer {
   name: string;
@@ -166,10 +166,12 @@ export interface IdeaItem {
   problem: string;
   proposedSolution: string;
   stage: IdeaStage;
+  progress?: number;
   neededRoles: string[];
   suggestedStack?: string[];
   proposer: IdeaProposer;
   discussionUrl?: string;
+  previewUrl?: string;
 }
 
 export type ProjectStatus = "berjalan" | "uji-coba" | "selesai";
@@ -186,12 +188,30 @@ export interface ProjectItem {
   summary: string;
   description: string[];
   status: ProjectStatus;
+  progress: number;
+  missingFeatures: string[];
   stack: string[];
   contributors: ProjectContributor[];
   repoUrl: string;
   demoUrl?: string;
+  playgroundUrl?: string;
   originIdeaSlug?: string;
   updatedAt: string;
+}
+
+export type PlaygroundFileKey = "html" | "css" | "js";
+
+export interface PlaygroundFiles {
+  html: string;
+  css: string;
+  js: string;
+}
+
+export interface PlaygroundTemplate {
+  slug: string;
+  title: string;
+  description: string;
+  files: PlaygroundFiles;
 }
 
 export interface SiteContent {
