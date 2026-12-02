@@ -7,10 +7,12 @@ export const site: SiteContent = {
   description:
     "Nusantara Code: tempat orang bertemu ide, belajar hal baru, membangun proyek kecil, lalu membagikannya.",
   tagline: "Belajar bersama lewat proyek nyata.",
+  repoUrl: "https://github.com/divodin/web-prototype-nusantara-code",
   nav: [
     { id: "home", label: "Beranda" },
     { id: "about", label: "Tentang" },
     { id: "roadmap", label: "Roadmap" },
+    { id: "proyek", label: "Proyek", href: "/proyek" },
     { id: "contact", label: "Kontak" },
   ],
   hero: {

@@ -13,6 +13,7 @@ import "./styles/footer.css";
 import "./styles/reveal.css";
 import "./styles/roadmap.css";
 import "./styles/blog-detail.css";
+import "./styles/projects.css";
 
 const container = document.getElementById("root");
 

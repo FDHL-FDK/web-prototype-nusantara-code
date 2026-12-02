@@ -1,6 +1,7 @@
 export interface NavItem {
   id: string;
   label: string;
+  href?: string;
 }
 
 export interface HeroContent {
@@ -152,11 +153,53 @@ export interface FooterContent {
   roadmapAction: string;
 }
 
+export type IdeaStage = "usulan" | "cari-tim" | "naik-proyek";
+
+export interface IdeaProposer {
+  name: string;
+  github?: string;
+}
+
+export interface IdeaItem {
+  slug: string;
+  title: string;
+  problem: string;
+  proposedSolution: string;
+  stage: IdeaStage;
+  neededRoles: string[];
+  suggestedStack?: string[];
+  proposer: IdeaProposer;
+  discussionUrl?: string;
+}
+
+export type ProjectStatus = "berjalan" | "uji-coba" | "selesai";
+
+export interface ProjectContributor {
+  name: string;
+  role: string;
+  github?: string;
+}
+
+export interface ProjectItem {
+  slug: string;
+  title: string;
+  summary: string;
+  description: string[];
+  status: ProjectStatus;
+  stack: string[];
+  contributors: ProjectContributor[];
+  repoUrl: string;
+  demoUrl?: string;
+  originIdeaSlug?: string;
+  updatedAt: string;
+}
+
 export interface SiteContent {
   name: string;
   title: string;
   description: string;
   tagline: string;
+  repoUrl: string;
   nav: NavItem[];
   hero: HeroContent;
   discover: DiscoverContent;

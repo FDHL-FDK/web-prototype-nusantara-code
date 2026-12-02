@@ -15,6 +15,8 @@ Saat pengunjung membuka website:
 | `/` | `HomePage` | Landing page lengkap |
 | `/roadmap/:slug` | `RoadmapPage` | Detail roadmap (`uiux`, `web-development`, `android-development`) |
 | `/blog/:slug` | `BlogPage` | Detail catatan/artikel komunitas |
+| `/proyek` | `ProjectsPage` | Daftar proyek berjalan dan papan ide komunitas |
+| `/proyek/:slug` | `ProjectDetailPage` | Detail proyek, kontributor, stack, repo, dan demo |
 | `*` | `NotFoundPage` | Halaman 404 saat rute atau slug tidak ditemukan |
 
 Karena memakai `BrowserRouter`, server hosting wajib mengarahkan path rute SPA ke `index.html`. Di Cloudflare Workers, perilaku ini sudah ditangani oleh `"not_found_handling": "single-page-application"` di `wrangler.jsonc`.
@@ -34,11 +36,19 @@ HomePage
 
 ## Navigasi antar section dan halaman
 
-Menu utama memakai anchor ke section landing page (`#home`, `#about`, `#roadmap`, `#contact`):
+Menu utama memakai anchor ke section landing page (`#home`, `#about`, `#roadmap`, `#contact`), ditambah satu tautan rute ke `/proyek`:
 
-- Saat sedang di `/`, klik menu akan langsung menggulir ke section terkait.
-- Saat berada di `/roadmap/:slug` atau `/blog/:slug`, `SiteHeader` mengarah ke `/#section`, lalu `ScrollManager` menunggu render selesai sebelum menggulir ke elemen target.
-- `useActiveSection` memakai `IntersectionObserver` untuk menandai menu yang sedang terlihat di layar landing page.
+- Saat sedang di `/`, klik menu akan langsung menggulir ke section terkait, sedangkan menu `Proyek` berpindah ke halaman `/proyek`.
+- Saat berada di `/roadmap/:slug`, `/blog/:slug`, atau `/proyek`, `SiteHeader` mengarah ke `/#section` untuk menu anchor, lalu `ScrollManager` menunggu render selesai sebelum menggulir ke elemen target.
+- `useActiveSection` memakai `IntersectionObserver` untuk menandai menu yang sedang terlihat di layar landing page. Menu `Proyek` memakai `aria-current="page"` saat rute proyek aktif.
+
+## Papan ide dan daftar proyek (`/proyek`)
+
+- Data proyek berada di `packages/content/src/projects.ts` dan ide di `packages/content/src/ideas.ts`.
+- `ProjectsPage` menampilkan dua bagian: filter proyek berdasarkan status dan teknologi, lalu papan ide yang masih berstatus `usulan` atau `cari-tim`.
+- Filter disimpan sebagai state lokal, punya empty state dengan tombol reset, dan hasilnya diumumkan lewat `role="status"`.
+- `ProjectDetailPage` merender deskripsi, kontributor, stack, serta tautan repository/demo. Tautan hanya ditampilkan setelah lolos validasi `https://`; bila demo belum ada, halaman menampilkan keterangan jujur, bukan tautan `#`.
+- Pengajuan ide dan pembaruan proyek memakai formulir GitHub Issue di `.github/ISSUE_TEMPLATE/`.
 
 ## Cara kerja Blog dan Contact
 
@@ -62,6 +72,7 @@ Bagian kontak dirancang supaya fungsional walaupun tautan komunitas eksternal (s
 | --- | --- | --- |
 | Indeks & fade carousel | `useCarousel` | Sinkronisasi tombol prev/next, dots, keyboard arrow, dan fade tepi |
 | Section aktif header | `useActiveSection` | Garis bawah menu saat scroll di landing page |
+| Filter status & teknologi proyek | `ProjectsPage.tsx` | Menyaring kartu proyek dan memicu empty state |
 | Topik & status salin kontak | `Contact.tsx` | Menjaga pilihan topik dan menampilkan status validasi/salin |
 
 Aplikasi sengaja belum memakai state manager global (Redux/Zustand) karena semua state masih bersifat lokal per fitur.

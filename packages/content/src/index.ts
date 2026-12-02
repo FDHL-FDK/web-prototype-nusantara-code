@@ -1,4 +1,6 @@
 export { articles, findArticle } from "./articles";
+export { ideas } from "./ideas";
+export { findProject, projects } from "./projects";
 export { findRoadmap, roadmaps } from "./roadmaps";
 export { site } from "./site";
 export type {
@@ -20,7 +22,13 @@ export type {
   DiscoverTrackDetail,
   FooterContent,
   HeroContent,
+  IdeaItem,
+  IdeaProposer,
+  IdeaStage,
   NavItem,
+  ProjectContributor,
+  ProjectItem,
+  ProjectStatus,
   Roadmap,
   RoadmapCard,
   RoadmapStep,
